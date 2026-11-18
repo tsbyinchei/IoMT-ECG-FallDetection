@@ -4,7 +4,7 @@ const https = require('https');
 // Let's see what the server responds with!
 
 const req = https.request({
-  hostname: 'mqtt.tsbyin.dev',
+  hostname: 'mqtt.tsbyin.io.vn',
   port: 443,
   path: '/mqtt',
   headers: {

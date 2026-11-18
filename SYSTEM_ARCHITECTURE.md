@@ -288,9 +288,9 @@ Trong các hệ sinh thái IoT y tế (IoMT), dữ liệu nhịp tim và biến 
 |                (Intermediate CA - Cơ quan cấp phát trung gian)         |
 |                                |                                       |
 |                                v                                       |
-|                     [mqtt.tsbyin.dev]                                  |
+|                     [mqtt.tsbyin.io.vn]                                |
 |   (End-Entity / Leaf Certificate - Chứng chỉ tên miền máy chủ)         |
-|   - Cấp phát với SAN: mqtt.tsbyin.dev                                  |
+|   - Cấp phát với SAN: mqtt.tsbyin.io.vn                                |
 |   - Mã hóa: TLS 1.3 (Cipher: TLS_AES_256_GCM_SHA384)                   |
 |                                                                        |
 +------------------------------------------------------------------------+
@@ -307,19 +307,19 @@ Mã nguồn Gateway ([ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino#L85
    - **Mục đích:** Tối ưu hóa kích thước chữ ký số và giảm thời gian giải mã phần cứng trên vi điều khiển nhúng.
 
 #### B. Cơ chế Xác thực Chuỗi Chứng chỉ (Chain Verification) trên ESP-IDF mbedTLS
-Khi Gateway khởi tạo kết nối WSS tới URI `wss://mqtt.tsbyin.dev/mqtt`:
+Khi Gateway khởi tạo kết nối WSS tới URI `wss://mqtt.tsbyin.io.vn/mqtt`:
 1. Hàm `initAndStartMQTT()` cấu hình cấu trúc `esp_mqtt_client_config_t`:
    ```cpp
-   mqtt_cfg.broker.address.uri = "wss://mqtt.tsbyin.dev/mqtt";
+   mqtt_cfg.broker.address.uri = "wss://mqtt.tsbyin.io.vn/mqtt";
    mqtt_cfg.broker.verification.certificate = ISRG_ROOT_CA;
-   mqtt_cfg.broker.verification.common_name = "mqtt.tsbyin.dev";
+   mqtt_cfg.broker.verification.common_name = "mqtt.tsbyin.io.vn";
    mqtt_cfg.broker.verification.skip_cert_common_name_check = false;
    ```
-2. Phía máy chủ Cloudflare Edge gửi chuỗi chứng chỉ bao gồm chứng chỉ của `mqtt.tsbyin.dev` và chứng chỉ trung gian `R3/R10`.
+2. Phía máy chủ Cloudflare Edge gửi chuỗi chứng chỉ bao gồm chứng chỉ của `mqtt.tsbyin.io.vn` và chứng chỉ trung gian `R3/R10`.
 3. Thư viện **mbedTLS** trên nhân Core 0 của ESP32 thực thi quy trình thẩm định ngược:
    - Sử dụng Public Key của Root CA `ISRG Root X1` trong Flash để giải mã và xác thực chữ ký của Intermediate CA `R3`.
-   - Sử dụng Public Key của Intermediate CA `R3` để xác thực chữ ký của End-Entity Certificate `mqtt.tsbyin.dev`.
-   - Đối chiếu tên miền trong chứng chỉ máy chủ với trường Common Name (CN) và Subject Alternative Name (SAN) đảm bảo khớp chính xác với `mqtt.tsbyin.dev`.
+   - Sử dụng Public Key của Intermediate CA `R3` để xác thực chữ ký của End-Entity Certificate `mqtt.tsbyin.io.vn`.
+   - Đối chiếu tên miền trong chứng chỉ máy chủ với trường Common Name (CN) và Subject Alternative Name (SAN) đảm bảo khớp chính xác với `mqtt.tsbyin.io.vn`.
    - Ngăn chặn triệt để các cuộc tấn công giả mạo DNS (DNS Spoofing) hoặc tấn công người đứng giữa (Man-in-the-Middle - MitM).
 
 ---
@@ -387,7 +387,7 @@ Hệ thống triển khai mô hình kiến trúc mạng hiện đại **Không m
 1. **Khái niệm Hoạt động:** Thay vì yêu cầu người dùng phải cấu hình mở cổng NAT (Port Forwarding trên modem mạng gia đình - tiềm ẩn nguy cơ bị quét cổng và tấn công mã độc), máy chủ nội bộ Ubuntu Server chạy dịch vụ daemon `cloudflared`.
 2. **Kết nối Đường hầm Chiều ra (Outbound-only Tunnel):** Dịch vụ `cloudflared` chủ động thiết lập một đường hầm đa kênh (Multiplexed tunnel qua QUIC/HTTP2) chiều ra từ bên trong mạng nội bộ hướng tới các máy chủ biên toàn cầu của Cloudflare.
 3. **Giải mã & Chấm dứt TLS tại Biên (Edge SSL Termination):**
-   - Khi Gateway kết nối tới `mqtt.tsbyin.dev:443`, kết nối TLS được giải mã tại máy chủ biên gần nhất của Cloudflare bằng chứng chỉ số hợp lệ của Let's Encrypt / Google Trust Services.
+   - Khi Gateway kết nối tới `mqtt.tsbyin.io.vn:443`, kết nối TLS được giải mã tại máy chủ biên gần nhất của Cloudflare bằng chứng chỉ số hợp lệ của Let's Encrypt / Google Trust Services.
    - Lưu lượng sau đó được mã hóa chuyển tiếp an toàn qua đường hầm `cloudflared` về cổng dịch vụ EMQX Broker nội bộ (`8083` cho WebSocket hoặc `1883` cho MQTT TCP).
 4. **Lợi ích An ninh Y tế:**
    - Hoàn toàn che giấu địa chỉ IP gốc của máy chủ điều hành y tế.

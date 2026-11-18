@@ -32,7 +32,7 @@ Thay thế hoàn toàn bố cục thẻ card rời rạc trước đây bằng d
   - Tự động đồng bộ co giãn kích thước Canvas qua `requestAnimationFrame(resizeCanvas)`, ngăn chặn hiện tượng méo tỷ lệ hoặc kẹt khung khi chuyển đổi qua lại giữa PC và Mobile.
 
 ### 4. Vận hành Song song 3 Chế độ (Tri-Mode Operation)
-* **Chế độ Trực tiếp (Live MQTT Stream):** Kết nối liên tục với trạm Gateway ESP32 qua giao thức an toàn `wss://mqtt.tsbyin.dev/mqtt` (TLS 1.3), tự động khôi phục kết nối khi mạng chập chờn.
+* **Chế độ Trực tiếp (Live MQTT Stream):** Kết nối liên tục với trạm Gateway ESP32 qua giao thức an toàn `wss://mqtt.tsbyin.io.vn/mqtt` (TLS 1.3), tự động khôi phục kết nối khi mạng chập chờn.
 * **Chế độ Giả lập Toán học (Math Simulator Demo):** Mô phỏng chuỗi sóng P-QRS-T theo công thức hàm số sinh học và kích hoạt kiểm định té ngã thử nghiệm offline khi không có kit phần cứng.
 * **Chế độ Phát lại Biến cố InfluxDB (60s Fall Event Replay):** Tích hợp trực tiếp với InfluxDB v2 REST API (`/api/v2/query`), truy vấn dải sóng 60 giây của các ca té ngã thực tế (30s trước và 30s sau cú va đập) và phát lại với tần số thực $250\text{ Hz}$ trên Oscilloscope kèm thanh tua nhanh/chậm/tạm dừng.
 

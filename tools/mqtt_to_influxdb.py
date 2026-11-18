@@ -54,7 +54,7 @@ logger = logging.getLogger("MQTT-InfluxDB-Bridge")
 # ==================== CẤU HÌNH MẶC ĐỊNH ====================
 DEFAULT_CONFIG = {
     # Cấu hình MQTT Broker
-    "mqtt_host": "mqtt.tsbyin.dev",
+    "mqtt_host": "mqtt.tsbyin.io.vn",
     "mqtt_port": 443,            # Cloudflare Tunnel WSS cổng 443 (hoặc 1883 TCP nội bộ)
     "mqtt_transport": "websockets", # 'websockets' hoặc 'tcp'
     "mqtt_path": "/mqtt",

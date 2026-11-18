@@ -765,7 +765,7 @@ void initAndStartMQTT() {
 #if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
   mqtt_cfg.broker.address.uri = MQTT_URI;
   mqtt_cfg.broker.verification.certificate = ISRG_ROOT_CA;
-  mqtt_cfg.broker.verification.common_name = "mqtt.tsbyin.dev";
+  mqtt_cfg.broker.verification.common_name = "mqtt.tsbyin.io.vn";
   mqtt_cfg.broker.verification.skip_cert_common_name_check = false;
   if (strlen(MQTT_USER) > 0) {
     mqtt_cfg.credentials.username = MQTT_USER;
@@ -1133,10 +1133,10 @@ void setup() {
                   WiFi.localIP().toString().c_str(), WiFi.channel(), WiFi.RSSI());
     WiFi.setDNS(IPAddress(8, 8, 8, 8), IPAddress(1, 1, 1, 1));
     IPAddress resolvedIP;
-    if (WiFi.hostByName("mqtt.tsbyin.dev", resolvedIP)) {
-      Serial.printf("[DNS] Giai ma mqtt.tsbyin.dev -> %s\n", resolvedIP.toString().c_str());
+    if (WiFi.hostByName("mqtt.tsbyin.io.vn", resolvedIP)) {
+      Serial.printf("[DNS] Giai ma mqtt.tsbyin.io.vn -> %s\n", resolvedIP.toString().c_str());
     } else {
-      Serial.println("[DNS CANH BAO] Chua giai ma duoc domain mqtt.tsbyin.dev");
+      Serial.println("[DNS CANH BAO] Chua giai ma duoc domain mqtt.tsbyin.io.vn");
     }
     // Cài đặt mốc thời gian hệ thống chuẩn xác (Tháng 10/2026 ~ 1791558000)
     // Chứng chỉ SSL của domain có hiệu lực từ 21/08/2026 đến 19/11/2026.

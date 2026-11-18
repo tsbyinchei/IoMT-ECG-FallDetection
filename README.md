@@ -83,7 +83,7 @@ Hoạt động độc lập không cần Internet hay Router ngoài, phục vụ
 +===================================================================================+
 | 3. TẦNG HỖ TRỢ DỊCH VỤ & ỨNG DỤNG (Service & Application Support Layer)           |
 |    - Hạ tầng: Ubuntu Server cá nhân quản lý qua 1Panel (192.168.1.36)             |
-|    - MQTT Broker: EMQX (Cổng WebSocket 8083 -> Domain: wss://mqtt.tsbyin.dev/mqtt)|
+|    - MQTT Broker: EMQX (Cổng WebSocket 8083 -> Domain: wss://mqtt.tsbyin.io.vn/mqtt)|
 |    - Cầu nối dữ liệu: tools/mqtt_to_influxdb.py (Docker Bridge Network)           |
 |    - Cơ sở dữ liệu chuỗi thời gian: InfluxDB v2 (Lưu ECG 250Hz, Temp, SMV, Replay)|
 |    - Bảo mật & Chứng chỉ số: Cloudflare Zero Trust SSL/TLS 1.3 Tunnel             |
@@ -94,7 +94,7 @@ Hoạt động độc lập không cần Internet hay Router ngoài, phục vụ
 | 2. TẦNG MẠNG (Network Layer)                                                      |
 |    - Gateway: ESP32-WROOM-32 (Chế độ Wi-Fi kép AP + STA)                          |
 |      + AP Mode: BIOMED_GW (Giao tiếp UDP nội bộ 192.168.4.1)                      |
-|      + STA Mode: Đẩy dữ liệu lên Cloud qua wss://mqtt.tsbyin.dev/mqtt             |
+|      + STA Mode: Đẩy dữ liệu lên Cloud qua wss://mqtt.tsbyin.io.vn/mqtt             |
 |      + Khách thể ngầm: Native esp_mqtt_client FreeRTOS đa luồng                   |
 |    - Giao thức nội bộ: Wi-Fi UDP Socket (Port 4210, 62 bytes/packet)              |
 +===================================================================================+
@@ -230,7 +230,7 @@ Hệ thống cung cấp giao diện Web PWA chuẩn y tế tại địa chỉ: *
    ```c
    #define SECRET_ROUTER_SSID "Tên_WiFi_Nhà_Bạn"
    #define SECRET_ROUTER_PASS "Mật_Khẩu_WiFi"
-   #define SECRET_MQTT_URI    "wss://mqtt.tsbyin.dev/mqtt"
+   #define SECRET_MQTT_URI    "wss://mqtt.tsbyin.io.vn/mqtt"
    #define SECRET_MQTT_USER   "YOUR_MQTT_USERNAME"
    #define SECRET_MQTT_PASS   "YOUR_MQTT_PASSWORD"
    #define TELEGRAM_BOT_TOKEN "Token_Telegram_Bot_Của_Bạn"

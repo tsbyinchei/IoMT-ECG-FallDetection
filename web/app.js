@@ -6,7 +6,7 @@
 
 // ==================== CẤU HÌNH MẶC ĐỊNH ====================
 const DEFAULT_CONFIG = {
-  uri: 'wss://mqtt.tsbyin.dev/mqtt', // Mặc định kết nối Cloudflare Tunnel WSS
+  uri: 'wss://mqtt.tsbyin.io.vn/mqtt', // Mặc định kết nối Cloudflare Tunnel WSS
   user: 'TsByin',
   pass: 'Chei@@@182728',
   topicData: 'biomed/patient/data',
