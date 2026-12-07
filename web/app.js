@@ -7,15 +7,16 @@
 // ==================== CẤU HÌNH MẶC ĐỊNH ====================
 const DEFAULT_CONFIG = {
   uri: 'wss://mqtt.tsbyin.io.vn/mqtt', // Mặc định kết nối Cloudflare Tunnel WSS
-  user: 'TsByin',
-  pass: 'Chei@@@182728',
+  user: '',                           // Nhập trong modal Cấu hình (lưu localStorage)
+  pass: '',                           // Không hardcode mật khẩu trên client-side
   topicData: 'biomed/patient/data',
   topicAlert: 'biomed/patient/alert',
   topicCmd: 'biomed/gateway/cmd',     // Topic điều khiển Gateway (Tắt còi từ xa)
   influxUrl: 'https://influx.tsbyin.dev', // Máy chủ InfluxDB v2 REST API
   influxOrg: 'influxdb_FSiPrd',
   influxBucket: 'biomed_events',
-  influxToken: 'qC_AWPMQx2Tz5sjREW_xBPIr372L1jpujftPLCbUjHDQHG9PQfIU-d41RLx8hhB7hDlK1O0KueWG7-qMDhv6rw=='
+  influxToken: '',                    // Nhập Read-Only Token trong modal Cấu hình
+  ...(window.IOMT_LOCAL_CONFIG || {})
 };
 
 // ==================== TRẠNG THÁI HỆ THỐNG ====================

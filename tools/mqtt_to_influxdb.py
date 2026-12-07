@@ -23,6 +23,7 @@ Yêu cầu thư viện:
 ==============================================================================
 """
 
+import os
 import sys
 import json
 import time
@@ -59,15 +60,15 @@ DEFAULT_CONFIG = {
     "mqtt_transport": "websockets", # 'websockets' hoặc 'tcp'
     "mqtt_path": "/mqtt",
     "mqtt_use_ssl": True,
-    "mqtt_user": "TsByin",
-    "mqtt_pass": "Chei@@@182728",
+    "mqtt_user": os.environ.get("MQTT_USER", ""),
+    "mqtt_pass": os.environ.get("MQTT_PASS", ""),
     "topic_data": "biomed/patient/data",
     "topic_alert": "biomed/patient/alert",
     "topic_snapshot": "biomed/gateway/event_snapshot",
     
     # Cấu hình InfluxDB v2
-    "influx_url": "https://influx.tsbyin.dev",
-    "influx_token": "qC_AWPMQx2Tz5sjREW_xBPIr372L1jpujftPLCbUjHDQHG9PQfIU-d41RLx8hhB7hDlK1O0KueWG7-qMDhv6rw==",
+    "influx_url": os.environ.get("INFLUX_URL", "https://influx.tsbyin.dev"),
+    "influx_token": os.environ.get("INFLUX_TOKEN", ""),
     "influx_org": "influxdb_FSiPrd",
     "bucket_metrics": "biomed_metrics",
     "bucket_events": "biomed_events",

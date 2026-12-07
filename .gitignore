@@ -28,6 +28,9 @@ desktop.ini
 !*secrets_example.h
 config_private.m
 !config_example.m
+.env
+.env.*
+web/config.local.js
 
 # External reference archives
 Elderly-Fall-Detection-System-main/
@@ -56,3 +59,7 @@ __pycache__/
 # Báo cáo đồ án nội bộ (Bảo mật, không public lên GitHub)
 BAO_CAO_DO_AN.md
 REPORT_GUIDE.md
+
+# Local AI Agent Handoff Documentation
+AGENT.md
+docs/

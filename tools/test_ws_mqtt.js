@@ -22,7 +22,7 @@ req.on('upgrade', (res, socket, head) => {
   // Build MQTT 3.1.1 CONNECT packet
   // Variable header: Protocol Name "MQTT" (4 bytes), Level 4, Flags, Keepalive 60
   // Payload: ClientID "TestClient"
-  // Username: "TsByin", Password: "Chei@@@182728"
+  // Username/Password from environment variables (MQTT_USER, MQTT_PASS)
   
   const protoName = Buffer.from([0x00, 0x04, 0x4d, 0x51, 0x54, 0x54]); // "MQTT"
   const protoLevel = Buffer.from([0x04]); // 3.1.1
@@ -32,10 +32,10 @@ req.on('upgrade', (res, socket, head) => {
   const clientId = Buffer.from('TestNode123');
   const clientIdField = Buffer.concat([Buffer.from([0x00, clientId.length]), clientId]);
   
-  const user = Buffer.from('TsByin');
+  const user = Buffer.from(process.env.MQTT_USER || 'YOUR_MQTT_USERNAME');
   const userField = Buffer.concat([Buffer.from([0x00, user.length]), user]);
   
-  const pass = Buffer.from('Chei@@@182728');
+  const pass = Buffer.from(process.env.MQTT_PASS || 'YOUR_MQTT_PASSWORD');
   const passField = Buffer.concat([Buffer.from([0x00, pass.length]), pass]);
   
   const variableHeader = Buffer.concat([protoName, protoLevel, connectFlags, keepAlive]);
