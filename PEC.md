@@ -1,87 +1,87 @@
-# 📋 ĐẶC TẢ KỸ THUẬT VÀ TIÊU CHUẨN LÂM SÀNG (PEC)
-## ĐỀ TÀI: "THIẾT KẾ HỆ THỐNG IoT THEO DÕI ĐIỆN TIM, THÂN NHIỆT VÀ CẢNH BÁO TÉ NGÃ TỪ XA CHO NGƯỜI CAO TUỔI TẠI NHÀ"
-**Tác giả:** TsByinChei ([@tsbyinchei](https://github.com/tsbyinchei)) • [contact@tsbyin.dev](mailto:contact@tsbyin.dev)  
-**Đề tài:** Thiết kế hệ thống IoT theo dõi điện tim, thân nhiệt và cảnh báo té ngã từ xa cho người cao tuổi tại nhà  
-**Tiêu chuẩn áp dụng:** ITU-T Rec. Y.2060 (IoT), ANSI/AAMI EC13 (ECG Standard), IEC 60601-2-47  
+# 📋 Technical Specifications & Clinical Standards (PEC)
+## Project: "Design of an IoT System for Remote ECG, Body Temperature Monitoring, and Fall Detection for the Elderly at Home"
+**Author:** TsByinChei ([@tsbyinchei](https://github.com/tsbyinchei)) • [contact@tsbyin.dev](mailto:contact@tsbyin.dev)  
+**Topic:** Design of an IoT System for Remote ECG, Body Temperature Monitoring, and Fall Detection for the Elderly at Home  
+**Applicable Standards:** ITU-T Rec. Y.2060 (IoT), ANSI/AAMI EC13 (ECG Standard), IEC 60601-2-47  
 
 ---
 
-## 🎯 1. MỤC TIÊU DỰ ÁN (PROJECT OBJECTIVES)
+## 🎯 1. PROJECT OBJECTIVES
 
-### 1.1. Mục tiêu Kỹ thuật (Engineering Goals)
-1. **Thiết kế Node đeo gọn nhẹ:** Tích hợp khối đo điện tim ECG (AD8232), cảm biến gia tốc 3 trục (MPU-6050) và cảm biến thân nhiệt (DS18B20) trên vi điều khiển ESP32-C3 SuperMini với công suất tiêu thụ $< 150\text{mA}$.
-2. **Lấy mẫu chính xác thời gian thực:** Tần số lấy mẫu ECG đạt chuẩn y tế **$250\text{ Hz} \pm 0.5\%$** (chu kỳ $4.0\text{ ms}$ cố định bằng Hardware Timer / non-blocking micros).
-3. **Độ trễ truyền nhận thấp:** Đóng gói khung 25 mẫu ($100\text{ ms}$) truyền qua Wi-Fi UDP Socket nội bộ với độ trễ truyền dẫn $< 5\text{ ms}$, tỷ lệ mất gói $< 0.1\%$.
-4. **Phân tầng tính toán biên (Edge Computing):** Gateway ESP32 tự động tính toán nhịp tim BPM tức thời, hiển thị trực quan trên màn hình OLED SH1106 và kích hoạt còi cảnh báo tại chỗ $< 200\text{ ms}$ khi xảy ra biến cố.
+### 1.1. Engineering Goals
+1. **Compact Wearable Node Design:** Integrate ECG acquisition (AD8232), a 3-axis accelerometer/gyroscope (MPU-6050), and a skin temperature sensor (DS18B20) on an ESP32-C3 SuperMini with total current draw $< 150\text{mA}$.
+2. **Precise Real-Time Sampling:** Achieve medical-grade ECG sampling frequency at **$250\text{ Hz} \pm 0.5\%$** (fixed $4.0\text{ ms}$ period via hardware timer / non-blocking `micros()`).
+3. **Low-Latency Transmission:** Pack 25 samples ($100\text{ ms}$ window) into a local Wi-Fi UDP Socket frame with transmission latency $< 5\text{ ms}$ and packet loss $< 0.1\%$.
+4. **Edge Computing Tier:** The ESP32 Gateway computes real-time heart rate (Edge BPM), renders 4 clinical pages on an OLED SH1106 display, and triggers local audible alarms within $< 200\text{ ms}$ upon emergency events.
 
-### 1.2. Mục tiêu Y sinh & Lâm sàng (Clinical Goals)
-1. **Bóc tách đỉnh R chính xác:** Độ nhạy ($Se$) và độ đặc hiệu ($Sp$) bóc tách phức bộ QRS bằng thuật toán Pan-Tompkins đạt $> 95\%$ trên dữ liệu thực nghiệm.
-2. **Khử nhiễu co cơ & Trôi đường đẳng điện:** Lọc bỏ hoàn toàn trôi baseline do hô hấp ($< 0.5\text{Hz}$) và nhiễu xoay chiều mạng điện 50Hz, nhiễu co cơ EMG ($> 30\text{Hz}$).
-3. **Cảnh báo té ngã tin cậy:** Nhận dạng chính xác cú va đập té ngã ($SMV \ge 2.5g$) kết hợp kiểm định bất động sau ngã để giảm thiểu tối đa báo động giả (False Alarm) do ngồi nhanh hoặc nằm phịch xuống giường.
+### 1.2. Biomedical & Clinical Goals
+1. **Accurate R-Peak Extraction:** Achieve Sensitivity ($Se$) and Specificity ($Sp$) $> 95\%$ for QRS complex detection using the Pan-Tompkins algorithm on experimental recordings.
+2. **EMG Noise & Baseline Wander Rejection:** Completely suppress respiratory baseline drift ($< 0.5\text{Hz}$), 50Hz AC mains interference, and EMG muscle artifacts ($> 30\text{Hz}$).
+3. **Reliable Fall Detection:** Accurately detect fall impacts ($SMV \ge 2.5g$) combined with post-fall immobility verification to minimize false alarms caused by sitting down quickly or dropping onto a bed.
 
 ---
 
-## ⚙️ 2. BẢNG THÔNG SỐ KỸ THUẬT CHI TIẾT (TECHNICAL SPECIFICATIONS)
+## ⚙️ 2. DETAILED TECHNICAL SPECIFICATIONS
 
-| Tham số kỹ thuật | Yêu cầu thiết kế | Cấu hình định mức / Giải pháp | Tiêu chuẩn áp dụng |
+| Technical Parameter | Design Requirement | Nominal Configuration / Solution | Applicable Standard |
 | :--- | :--- | :--- | :--- |
-| **Vi điều khiển Node** | Gọn nhẹ, hỗ trợ Wi-Fi & Timer phần cứng | ESP32-C3 SuperMini (RISC-V 160MHz / 80MHz) | Chuẩn nhúng IoT |
-| **Vi điều khiển Gateway** | Đa nhân, xử lý song song SoftAP & MQTT | ESP32-WROOM-32 (Dual-core 240MHz) | FreeRTOS đa luồng |
-| **Tần số lấy mẫu ECG ($F_s$)** | $250\text{ Hz}$ ($4.0\text{ ms}$/mẫu) | Định thời vi sai `micros()` chính xác cao | ANSI/AAMI EC13 |
-| **Độ phân giải ADC** | $\ge 10\text{-bit}$ | $12\text{-bit}$ (0 – 4095 mức lượng tử) | ADC SAR nội chip (ADC1) |
-| **Dải điện áp sinh lý** | $0\text{V} - 3.3\text{V}$ ($V_{REF} \approx 1.65\text{V}$) | Mạch tiền khuếch đại vi sai AD8232 | Chuẩn Analog Front-End |
-| **Băng thông lọc số ECG** | $5\text{ Hz} - 15\text{ Hz}$ (Bandpass) | Lọc IIR Butterworth dải thông bậc 2 | Khử trôi đường đẳng điện |
-| **Thời gian trơ sinh lý** | $300\text{ms} - 400\text{ms}$ | $380\text{ms}$ (95 mẫu @ 250Hz) | Chuẩn Pan-Tompkins 1985 |
-| **Dải đo gia tốc MPU-6050** | $\pm 8g$ (bắt trọn xung va đập) | Cấu hình AFS_SEL = 2 ($\pm 8g$, 4096 LSB/g) | Giao tiếp I2C 400kHz |
-| **Tần số quét MPU-6050** | $\ge 100\text{ Hz}$ | $125\text{ Hz}$ ($8.0\text{ ms}$, đồng bộ 2 mẫu ECG) | Bắt trọn xung lực tiếp đất |
-| **Thuật toán nhận diện ngã** | Kiểm định 2 giai đoạn (2-Stage Verification) | Giai đoạn 1: $SMV \ge 2.8g$<br/>Giai đoạn 2: $Tilt \ge 40^\circ$ & $Gyro < 45^\circ/\text{s}$ | Chống báo động giả ADL |
-| **Thời gian thẩm định ngã** | $2.0\text{s} - 3.0\text{s}$ | Cửa sổ phân tích bất động $2.5\text{ giây}$ | Động lực học ngã người già |
-| **Dải đo thân nhiệt DS18B20** | $+15^\circ\text{C}$ đến $+50^\circ\text{C}$ | Cảm biến kỹ thuật số 12-bit (FSM 800ms non-blocking) | Giao thức 1-Wire (CRC8) |
-| **Khung gói tin UDP chuẩn** | Chuẩn hóa IEC 62304 / ISO 13485 | Khung nhị phân Packed Struct 62 bytes (+CRC-16) | Toàn vẹn tầng ứng dụng |
-| **Độ trễ truyền dẫn nội bộ** | $< 10\text{ ms}$ | Wi-Fi UDP Socket điểm-điểm | Thời gian thực (< 5ms) |
+| **Node Microcontroller** | Compact, Wi-Fi & hardware timers | ESP32-C3 SuperMini (RISC-V 160MHz / 80MHz) | Embedded IoT Standard |
+| **Gateway Microcontroller** | Multi-core, parallel SoftAP & MQTT | ESP32-WROOM-32 (Dual-core 240MHz) | Multi-threaded FreeRTOS |
+| **ECG Sampling Rate ($F_s$)** | $250\text{ Hz}$ ($4.0\text{ ms}$/sample) | High-precision `micros()` differential timing | ANSI/AAMI EC13 |
+| **ADC Resolution** | $\ge 10\text{-bit}$ | $12\text{-bit}$ (0 – 4095 quantization levels) | Internal SAR ADC (ADC1) |
+| **Physiological Voltage Range** | $0\text{V} - 3.3\text{V}$ ($V_{REF} \approx 1.65\text{V}$) | AD8232 differential instrumentation amp | Analog Front-End Standard |
+| **ECG Digital Filter Bandwidth** | $5\text{ Hz} - 15\text{ Hz}$ (Bandpass) | 2nd-order IIR Butterworth bandpass | Baseline wander rejection |
+| **Physiological Refractory Period**| $300\text{ms} - 400\text{ms}$ | $380\text{ms}$ (95 samples @ 250Hz) | Pan-Tompkins 1985 Standard |
+| **MPU-6050 Accel Range** | $\pm 8g$ (captures full impact peak) | `AFS_SEL = 2` ($\pm 8g$, 4096 LSB/g) | I2C Bus 400kHz |
+| **MPU-6050 Polling Rate** | $\ge 100\text{ Hz}$ | $125\text{ Hz}$ ($8.0\text{ ms}$, synced every 2 ECG samples) | Captures floor impact impulse |
+| **Fall Detection Algorithm** | 2-Stage Verification | Stage 1: $SMV \ge 2.8g$<br/>Stage 2: $Tilt \ge 40^\circ$ & $Gyro < 45^\circ/\text{s}$ | ADL false-alarm rejection |
+| **Fall Verification Window** | $2.0\text{s} - 3.0\text{s}$ | $2.5\text{ seconds}$ immobility verification window | Elderly fall biomechanics |
+| **DS18B20 Temp Range** | $+15^\circ\text{C}$ to $+50^\circ\text{C}$ | 12-bit digital sensor (800ms non-blocking FSM) | 1-Wire Protocol (CRC8) |
+| **Standard UDP Frame** | IEC 62304 / ISO 13485 aligned | 62-byte Packed Struct (+CRC-16) | Application-layer integrity |
+| **Local Transmission Latency** | $< 10\text{ ms}$ | Point-to-point Wi-Fi UDP Socket | Real-time ($< 5\text{ms}$) |
 
 ---
 
-## 📡 3. ĐẶC TẢ GIAO THỨC TRUYỀN THÔNG (COMMUNICATION PROTOCOLS)
+## 📡 3. COMMUNICATION PROTOCOL SPECIFICATIONS
 
-### 3.1. Giao thức Tầng 1: Wi-Fi UDP Socket (Node $\to$ Gateway)
-* **Chế độ Wi-Fi:** SoftAP trên Gateway (`BIOMED_GW`), Node ESP32-C3 kết nối kiểu Station (STA) với IP tĩnh:
+### 3.1. Layer 1 Protocol: Wi-Fi UDP Socket (Node $\to$ Gateway)
+* **Wi-Fi Mode:** SoftAP on Gateway (`BIOMED_GW`), ESP32-C3 Node connects in Station (STA) mode with static IP:
   * Gateway IP: `192.168.4.1`
   * Node C3 IP: `192.168.4.2`
   * Subnet Mask: `255.255.255.0`
-  * Cổng UDP Port: `4210`
-* **Cấu trúc gói tin nhị phân chuẩn hóa chính thức (62 Bytes - Tích hợp CRC-16):**
-  Khung gói tin nhị phân chính thức được triển khai đồng bộ trên cả Node C3 và Gateway, tích hợp trường `crc16` (2 bytes, đa thức CRC-16-CCITT `0x1021`) ở cuối struct để thực hiện **End-to-End Application Integrity Check** theo tiêu chuẩn thiết bị y tế IEC 62304 / ISO 13485:
+  * UDP Port: `4210`
+* **Standardized Binary Packet Frame (62 Bytes with CRC-16):**
+  Implemented identically on both Node C3 and Gateway, appending a `crc16` field (2 bytes, CRC-16-CCITT polynomial `0x1021`) at the end of the struct for **End-to-End Application Integrity Check** aligned with medical software standards IEC 62304 / ISO 13485:
 
-| Trường dữ liệu | Kiểu dữ liệu | Kích thước | Mô tả |
+| Field | Data Type | Size | Description |
 | :--- | :--- | :--- | :--- |
-| `ecgSamples[25]` | `uint16_t` | 50 Bytes | 25 mẫu ECG 12-bit liên tiếp ($4\text{ms} \times 25 = 100\text{ms}$) |
-| `bodyTemp` | `float` | 4 Bytes | Thân nhiệt bề mặt cơ thể (°C, IEEE 754) |
-| `smv` | `float` | 4 Bytes | Vector gia tốc toàn phần cực đại ($g$) |
-| `leadsOff` | `uint8_t` | 1 Byte | Trạng thái tuột điện cực Smart Leads-off ($0$: Tốt, $1$: Hở) |
-| `fallDetected` | `uint8_t` | 1 Byte | Cờ xác nhận té ngã 2 giai đoạn ($0$: Bình thường, $1$: Ngã) |
-| `crc16` | `uint16_t` | 2 Bytes | Mã kiểm tra toàn vẹn CRC-16-CCITT (Đa thức 0x1021, Init 0xFFFF) |
-| **TỔNG CỘNG** | | **62 Bytes** | Khung nhị phân cố định truyền nguyên khối qua `udp.write()` |
+| `ecgSamples[25]` | `uint16_t` | 50 Bytes | 25 consecutive 12-bit ECG samples ($4\text{ms} \times 25 = 100\text{ms}$) |
+| `bodyTemp` | `float` | 4 Bytes | Skin surface temperature (°C, IEEE 754) |
+| `smv` | `float` | 4 Bytes | Peak Signal Magnitude Vector acceleration ($g$) |
+| `leadsOff` | `uint8_t` | 1 Byte | Smart Leads-off status ($0$: Good contact, $1$: Detached) |
+| `fallDetected` | `uint8_t` | 1 Byte | 2-stage fall confirmation flag ($0$: Normal, $1$: Fall) |
+| `crc16` | `uint16_t` | 2 Bytes | CRC-16-CCITT checksum (Poly `0x1021`, Init `0xFFFF`) |
+| **TOTAL** | | **62 Bytes** | Fixed binary frame sent atomically via `udp.write()` |
 
 > [!NOTE]
-> Khung sơ khai ban đầu là 60 bytes (chưa có `crc16`). Việc nâng cấp lên 62 bytes ở tầng ứng dụng giúp phát hiện 100% lỗi suy đồi RAM/DMA và xén đệm socket trước khi đưa dữ liệu vào thuật toán DSP mà không làm phát sinh độ trễ mạng ($< 1.8\mu\text{s}$ tính toán).
+> The initial prototype frame was 60 bytes (without `crc16`). Upgrading to 62 bytes at the application layer catches 100% of RAM/DMA corruption and socket buffer truncation before feeding data into the DSP pipeline, with negligible compute overhead ($< 1.8\mu\text{s}$).
 
-### 3.2. Giao thức Tầng 2: USB Serial Streaming (Gateway $\to$ MATLAB)
+### 3.2. Layer 2 Protocol: USB Serial Streaming (Gateway $\to$ MATLAB)
 * **Baudrate:** `115200 bps`, 8-N-1.
-* **Cú pháp bản tin ASCII:**
+* **ASCII Message Syntax:**
   ```text
   $DATA,<Temp>,<SMV>,<LeadsOff>,<FallDetected>,<EdgeBPM>,<S0>,<S1>,...,<S24>\n
   ```
 
-### 3.3. Giao thức Tầng 3: Cloudflare Tunnel MQTT WSS Stream (Gateway $\to$ Cloud Broker)
-* **Kiến trúc Broker:** EMQX v5 triển khai trên Ubuntu Server 1Panel (IP nội bộ `192.168.1.x`, cổng WebSocket `8083`).
-* **Định tuyến toàn cầu:** Cloudflare Zero Trust Tunnel chuyển tiếp SSL/TLS an toàn qua Public Hostname:
-  * **URI WSS:** `wss://mqtt.tsbyin.io.vn/mqtt` (Port 443 WSS)
-  * **Client ESP32:** Thư viện `esp_mqtt_client` (FreeRTOS Native Task).
-  * **Xác thực an toàn:** Password-based Authentication (Tài khoản xác thực trên EMQX Broker của bạn).
-* **Topic dữ liệu sinh hiệu:** `biomed/patient/data` (Publish chu kỳ 100ms)
-* **Topic cảnh báo khẩn cấp:** `biomed/patient/alert` (Publish tức thời khi té ngã)
-* **Định dạng tải trọng JSON:**
+### 3.3. Layer 3 Protocol: Cloudflare Tunnel MQTT WSS Stream (Gateway $\to$ Cloud Broker)
+* **Broker Architecture:** EMQX v5 deployed on Ubuntu Server via 1Panel (internal IP `192.168.1.x`, WebSocket port `8083`).
+* **Global Routing:** Cloudflare Zero Trust Tunnel forwards SSL/TLS traffic securely via Public Hostname:
+  * **WSS URI:** `wss://mqtt.tsbyin.io.vn/mqtt` (Port 443 WSS)
+  * **ESP32 Client:** `esp_mqtt_client` library (FreeRTOS Native Task).
+  * **Authentication:** Password-based Authentication (configured on your EMQX Broker).
+* **Telemetry Topic:** `biomed/patient/data` (Published every 100ms)
+* **Emergency Alert Topic:** `biomed/patient/alert` (Published immediately upon fall detection)
+* **JSON Payload Format:**
   ```json
   {
     "temp": 32.5,
@@ -93,73 +93,73 @@
   }
   ```
 
-### 3.4. Giao thức Tầng 4: Cảnh báo Tức thời Đa Kênh (Telegram & Zalo Bot API)
-* **Kênh Telegram Bot:**
+### 3.4. Layer 4 Protocol: Multi-Channel Instant Alerts (Telegram & Zalo Bot API)
+* **Telegram Bot Channel:**
   * **Endpoint:** `https://api.telegram.org/bot<TOKEN>/sendMessage`
-  * **Bot định danh:** `@your_telegram_bot`
-* **Kênh Zalo Bot Platform:**
+  * **Bot Handle:** `@your_telegram_bot`
+* **Zalo Bot Platform Channel:**
   * **Endpoint:** `https://bot-api.zaloplatforms.com/bot<TOKEN>/sendMessage`
-  * **Bot định danh:** `Bot loMT Assistant`
-* **Cơ chế kích hoạt:** Bắn HTTP GET / POST bất đồng bộ qua `WiFiClientSecure` (bỏ qua check SSL cert để gửi song song trong $< 400\text{ms}$) khi cờ ngã `fallDetected` chuyển trạng thái $0 \to 1$.
-* **Nội dung bản tin cảnh báo:** Bao gồm Lực va đập SMV ($g$), Nhịp tim hiện tại (BPM), Thân nhiệt ($^\circ\text{C}$) và định danh thiết bị IoMT Gateway.
+  * **Bot Name:** `Bot IoMT Assistant`
+* **Trigger Mechanism:** Synchronous/queued HTTPS GET requests via `WiFiClientSecure` (with TLS ACK buffer drain and 200ms mbedTLS heap cooldown) whenever `fallDetected` transitions $0 \to 1$, heart rate anomalies persist $> 5\text{s}$, or on the 30-minute periodic report schedule.
+* **Alert Payload:** Includes impact SMV ($g$), current Heart Rate (BPM), Skin Temperature ($^\circ\text{C}$), and IoMT Gateway identifier.
 
-## 🏥 4. TIÊU CHUẨN LÂM SÀNG & TIÊU CHÍ ĐÁNH GIÁ (V&V CRITERIA)
+## 🏥 4. CLINICAL STANDARDS & V&V CRITERIA
 
-### 4.1. Tiêu chuẩn Nhịp tim Lâm sàng (AHA Standard)
-* **Dải nhịp nghỉ ngơi bình thường:** $60 - 100\text{ BPM}$.
-* **Cảnh báo nhịp chậm (Bradycardia):** $< 50\text{ BPM}$ (Còi bíp nhịp đôi).
-* **Cảnh báo nhịp nhanh lâm sàng (Tachycardia):** $> 105\text{ BPM}$ (kéo dài $> 5\text{s}$, còi bíp nhịp đôi).
+### 4.1. Clinical Heart Rate Standards (AHA Standard)
+* **Normal Resting Range:** $60 - 100\text{ BPM}$.
+* **Bradycardia Alert:** $< 50\text{ BPM}$ (Double-beep buzzer alarm).
+* **Tachycardia Alert:** $> 105\text{ BPM}$ (persisting $> 5\text{s}$, double-beep buzzer alarm).
 
-### 4.2. Tiêu chuẩn Thân nhiệt Lâm sàng
-* **Thân nhiệt bề mặt da (Skin Temperature):** $31.5^\circ\text{C} - 34.5^\circ\text{C}$ (Điều kiện phòng $28^\circ\text{C}$).
-* **Nhiệt độ lõi ước lượng (Core Temperature Estimate):** Thân nhiệt da $+ 3.0^\circ\text{C} \approx 36.5^\circ\text{C} - 37.0^\circ\text{C}$.
+### 4.2. Clinical Body Temperature Standards
+* **Skin Surface Temperature:** $31.5^\circ\text{C} - 34.5^\circ\text{C}$ (at $28^\circ\text{C}$ ambient room temperature).
+* **Estimated Core Temperature:** Skin temperature $+ 3.0^\circ\text{C} \approx 36.5^\circ\text{C} - 37.0^\circ\text{C}$.
 
-### 4.3. Tiêu chuẩn Biến thiên Nhịp tim (HRV Analysis Metrics)
-* **RMSSD (Root Mean Square of Successive Differences):** Đo lường hoạt động của hệ phó giao cảm tim mạch qua khoảng RR.
+### 4.3. Heart Rate Variability (HRV Analysis Metrics)
+* **RMSSD (Root Mean Square of Successive Differences):** Quantifies cardiac parasympathetic activity across RR intervals.
 * **Poincaré Plot:**
-  * $SD_1$: Độ phân tán ngắn hạn (Short-term variability - nhịp theo nhịp).
-  * $SD_2$: Độ phân tán dài hạn (Long-term variability).
-  * Tỷ số $SD_1 / SD_2$: Chỉ số cân bằng thần kinh tự chủ (Autonomic balance).
+  * $SD_1$: Short-term beat-to-beat variability.
+  * $SD_2$: Long-term variability.
+  * $SD_1 / SD_2$ Ratio: Autonomic nervous system balance index.
 
 ---
 
-## 🔋 5. PHÂN TÍCH NĂNG LƯỢNG & DỰ TOÁN PIN (POWER BUDGET)
+## 🔋 5. POWER ANALYSIS & BATTERY BUDGET
 
-> 📝 **Lưu ý Hiện trạng Phần cứng:** Bảng phân tích năng lượng dưới đây là **Dự toán Thiết kế Nguồn (Power Budgeting)** cho phiên bản thương mại tích hợp mạch in PCB và pin Li-Po. Trong giai đoạn thử nghiệm Proof of Concept (PoC) hiện tại, thiết bị được lắp ráp trên Bo mạch thử nghiệm (Breadboard) và cấp nguồn thực tế qua cổng **USB 5V** (từ pin sạc dự phòng mini hoặc adapter), với dòng tiêu thụ trung bình đo kiểm thực tế đạt **$34.2\text{ mA}$** (chế độ phát UDP ngắt quãng).
+> 📝 **Hardware Status Note:** The power budget below is a **Power Design Estimate** for a commercial PCB + Li-Po battery version. In the current Proof of Concept (PoC) prototype stage, the device is assembled on a Breadboard and powered via **USB 5V** (mini power bank or adapter), with a measured average current draw of **$34.2\text{ mA}$** (intermittent UDP transmission mode).
 
-### 5.1. Bảng Dòng Điện Tiêu Thụ Từng Khối Phần Cứng
-* **Điện áp danh định:** $3.3\text{V}$ (hoặc Pin Li-Po 1S $3.7\text{V} - 4.2\text{V}$ qua IC ổn áp LDO ME6211 dung sai thấp).
-* **Chi tiết tiêu thụ dòng điện thành phần (Node C3):**
-  * MPU-6050 (Chế độ đo gia tốc liên tục $125\text{ Hz}$): $\approx 3.8\text{ mA}$.
-  * AD8232 (IC khuếch đại điện sinh học AFE): $\approx 0.17\text{ mA}$.
-  * DS18B20 (Chuyển đổi nhiệt độ định kỳ, FSM non-blocking): $\approx 1.0\text{ mA}$.
-  * ESP32-C3 (Xung nhịp $160\text{ MHz}$, phát Wi-Fi liên tục $100\text{ ms}$/lần): $\approx 85\text{ mA}$.
+### 5.1. Per-Component Current Consumption
+* **Nominal Voltage:** $3.3\text{V}$ (or 1S Li-Po $3.7\text{V} - 4.2\text{V}$ via low-dropout ME6211 LDO regulator).
+* **Component Breakdown (C3 Node):**
+  * MPU-6050 (Continuous $125\text{ Hz}$ accelerometer mode): $\approx 3.8\text{ mA}$.
+  * AD8232 (Biomedical AFE amplifier): $\approx 0.17\text{ mA}$.
+  * DS18B20 (Periodic conversion, non-blocking FSM): $\approx 1.0\text{ mA}$.
+  * ESP32-C3 ($160\text{ MHz}$ clock, continuous Wi-Fi TX every $100\text{ ms}$): $\approx 85\text{ mA}$.
 
-### 5.2. So Sánh Thời Lượng Vận Hành Theo 2 Cấu Hình Kỹ Thuật
+### 5.2. Battery Runtime Comparison Across 2 Configurations
 
-| Cấu hình kỹ thuật | Xung nhịp CPU | Chế độ Wi-Fi | Dòng TB ($I_{avg}$) | Thời lượng pin Li-Po 1000mAh |
+| Configuration | CPU Clock | Wi-Fi Mode | Avg Current ($I_{avg}$) | 1000mAh Li-Po Runtime |
 | :--- | :---: | :---: | :---: | :---: |
-| **Cấu hình 1 (Mặc định)** | $160\text{ MHz}$ | Wi-Fi Active liên tục | $\approx 90\text{ mA}$ | **$8.8 - 10.0\text{ giờ}$** |
-| **Cấu hình 2 (Tối ưu hóa)** | **$80\text{ MHz}$** | **Modem-sleep + Tắt BT** | **$\approx 55\text{ mA}$** | **$\approx 14.5\text{ giờ}$** |
+| **Config 1 (Default)** | $160\text{ MHz}$ | Wi-Fi Active continuous | $\approx 90\text{ mA}$ | **$8.8 - 10.0\text{ hours}$** |
+| **Config 2 (Optimized)** | **$80\text{ MHz}$** | **Modem-sleep + BT Off** | **$\approx 55\text{ mA}$** | **$\approx 14.5\text{ hours}$** |
 
-* **Công thức tính thời lượng pin thực tế:**
-  Áp dụng hệ số xả an toàn của pin Li-Po ($k_{safe} = 0.8$ nhằm bảo vệ tế bào pin không bị kiệt dưới ngưỡng $3.2\text{V}$):
-  $$T_{life} = \frac{C_{pin} \times k_{safe}}{I_{avg}} = \frac{1000\text{ mAh} \times 0.8}{55\text{ mA}} \approx 14.55\text{ giờ}$$
-  * **Ý nghĩa thực tiễn:** Thời lượng $14.5\text{ giờ}$ đáp ứng hoàn hảo chu kỳ sinh hoạt trọn vẹn 1 ngày của người cao tuổi (đeo ban ngày từ 6:00 sáng đến 20:30 tối, ban đêm đặt lên dock sạc nam châm).
-  * **Định hướng thế hệ kế tiếp (Next-gen BLE 5.0):** Để nâng tuổi thọ pin lên nhiều ngày ($> 3 - 5\text{ ngày}$), hệ thống cần chuyển tầng vật lý từ Wi-Fi sang **Bluetooth Low Energy (BLE 5.0 Coded PHY)** với mức tiêu thụ trung bình chỉ $5 - 8\text{ mA}$.
+* **Runtime Calculation Formula:**
+  Applying a safe Li-Po discharge factor ($k_{safe} = 0.8$ to protect cells from dropping below $3.2\text{V}$):
+  $$T_{life} = \frac{C_{batt} \times k_{safe}}{I_{avg}} = \frac{1000\text{ mAh} \times 0.8}{55\text{ mA}} \approx 14.55\text{ hours}$$
+  * **Practical Significance:** $14.5\text{ hours}$ comfortably covers a full waking day for an elderly user (worn from 6:00 AM to 8:30 PM, placed on a magnetic charging dock overnight).
+  * **Next-Gen Roadmap (BLE 5.0):** To extend battery life to multiple days ($> 3 - 5\text{ days}$), the physical radio layer can migrate from Wi-Fi to **Bluetooth Low Energy (BLE 5.0 Coded PHY)** with an average current draw of only $5 - 8\text{ mA}$.
 
 ---
 
-## 🎯 6. TIÊU CHÍ NGHIỆM THU HỆ THỐNG (SYSTEM ACCEPTANCE CRITERIA)
+## 🎯 6. SYSTEM ACCEPTANCE CRITERIA
 
-Để nghiệm thu và đánh giá mức độ hoàn thiện của hệ thống, các tiêu chí kỹ thuật cần đạt bao gồm:
+To verify and accept the completed system, the following technical criteria must be met:
 
-| Hạng mục kiểm thử | Tiêu chí nghiệm thu kỹ thuật | Phương pháp kiểm tra |
+| Test Item | Technical Acceptance Criterion | Verification Method |
 | :--- | :--- | :--- |
-| **Độ ổn định chu kỳ lấy mẫu** | Tần số lấy mẫu ECG đạt $250\text{ Hz} \pm 1\%$ (chu kỳ $4.0\text{ ms}$) | Đo kiểm định thời vi sai `micros()` qua Serial Monitor |
-| **Hiệu năng bóc tách đỉnh R** | Thuật toán Pan-Tompkins nhận diện chính xác đỉnh R, không đếm lặp sóng T | Đối chiếu biểu đồ nhãn đỉnh R trên MATLAB và OLED |
-| **Kiểm định lọc nhiễu ECG** | Triệt tiêu hoàn toàn trôi baseline do hô hấp và nhiễu xoay chiều 50Hz | Phân tích bộ lọc số IIR Biquad Notch 50Hz + Bandpass |
-| **Độ nhạy phát hiện té ngã** | Kích hoạt cảnh báo khi $SMV \ge 2.8g$ và góc nghiêng nằm sàn $Tilt \ge 40^\circ$ | Thử nghiệm mô phỏng va chạm và kiểm tra chốt 2.5s |
-| **Khả năng chống báo động giả** | Tự động hủy cảnh báo nếu người dùng cử động bình thường ($Gyro \ge 45^\circ/\text{s}$) | Kiểm tra ngưỡng triệt tiêu báo động giả ADL |
-| **Độ trễ kênh cảnh báo khẩn** | Tin nhắn khẩn cấp gửi đến Telegram Bot & Zalo Bot trong vòng $< 1.0\text{s}$ | Ghi log thời gian gửi HTTP POST trên Gateway |
-| **Độ tin cậy truyền nhận UDP** | Hàng đợi LwIP được rút cạn liên tục, tỷ lệ mất gói tin $< 0.5\%$ | Vòng lặp `while (udp.parsePacket() > 0)` trên Gateway |
+| **Sampling Period Stability** | ECG sampling rate at $250\text{ Hz} \pm 1\%$ ($4.0\text{ ms}$ period) | Measure `micros()` differential timing via Serial Monitor |
+| **R-Peak Extraction Accuracy** | Pan-Tompkins accurately detects R-peaks without T-wave double-counting | Compare R-peak markers on MATLAB and OLED |
+| **ECG Noise Filtering** | Eliminates respiratory baseline wander and 50Hz AC interference | Analyze IIR Biquad 50Hz Notch + Bandpass response |
+| **Fall Detection Sensitivity** | Triggers alarm when $SMV \ge 2.8g$ and floor tilt $Tilt \ge 40^\circ$ | Simulate impact and verify 2.5s immobility latch |
+| **False-Alarm Rejection** | Automatically cancels alert during normal movement ($Gyro \ge 45^\circ/\text{s}$) | Test ADL false-alarm suppression threshold |
+| **Emergency Alert Latency** | Emergency notifications delivered to Telegram Bot & Zalo Bot within $< 1.0\text{s}$ | Log HTTP request timestamps on Gateway |
+| **UDP Transport Reliability** | LwIP queue drained continuously, packet loss rate $< 0.5\%$ | `while (udp.parsePacket() > 0)` loop on Gateway |

@@ -1,59 +1,59 @@
-# 🤝 HƯỚNG DẪN ĐÓNG GÓP PHÁT TRIỂN (CONTRIBUTING GUIDE)
+# 🤝 Contributing Guide
 ## Dual-MCU IoMT Wearable ECG Monitoring & Fall Detection System
-**Quản lý dự án (Maintainer):** TsByinChei ([@tsbyinchei](https://github.com/tsbyinchei)) • [contact@tsbyin.dev](mailto:contact@tsbyin.dev)  
+**Maintainer:** TsByinChei ([@tsbyinchei](https://github.com/tsbyinchei)) • [contact@tsbyin.dev](mailto:contact@tsbyin.dev)
 
-Cảm ơn bạn đã quan tâm và muốn đóng góp cho dự án thiết bị y tế đeo người IoMT! Dưới đây là các hướng dẫn và quy chuẩn kỹ thuật nhằm đảm bảo chất lượng mã nguồn và tính chính xác sinh học của hệ thống.
+Thank you for your interest in contributing to this IoMT wearable medical monitoring project! Below are the technical guidelines and coding standards to ensure firmware reliability and biomedical signal accuracy.
 
 ---
 
-## 🛠️ 1. THIẾT LẬP MÔI TRƯỜNG PHÁT TRIỂN
+## 🛠️ 1. DEVELOPMENT ENVIRONMENT SETUP
 
-### 1.1. Phần cứng & Vi điều khiển (Arduino IDE)
+### 1.1. Hardware & Microcontrollers (Arduino IDE)
 1. **Board Packages:**
-   * Cài đặt `esp32` by Espressif Systems (phiên bản $\ge 2.0.14$).
-2. **Cấu hình biên dịch cho ESP32-C3 SuperMini:**
+   * Install `esp32` by Espressif Systems (version $\ge 2.0.14$).
+2. **Compilation Settings for ESP32-C3 SuperMini:**
    * Board: `ESP32C3 Dev Module`
    * USB CDC On Boot: `Enabled`
    * Flash Size: `4MB`
-3. **Thư viện yêu cầu trên Gateway ESP32:**
+3. **Required Libraries on the ESP32 Gateway:**
    * `U8g2` (OLED SH1106 display driver)
-   * `PubSubClient` (MQTT Client)
-   * `Wire`, `WiFi`, `WiFiUdp` (Thư viện tích hợp sẵn)
+   * `PubSubClient` / `esp_mqtt_client` (built-in ESP32 Core MQTT Client)
+   * `Wire`, `WiFi`, `WiFiUdp` (built-in libraries)
 
-### 1.2. Môi trường Xử lý Tín hiệu (MATLAB)
-* Yêu cầu phiên bản **MATLAB R2020a** trở lên.
-* Toolbox cần thiết:
-  * *Signal Processing Toolbox* (phục vụ bộ lọc IIR Butterworth và tích phân số MWI).
-  * *Instrument Control Toolbox* (phục vụ giao tiếp USB Serial).
-
----
-
-## 📝 2. QUY CHUẨN MÃ NGUỒN (CODING CONVENTIONS)
-
-1. **Chu kỳ lấy mẫu & Thời gian thực (C++ / Arduino):**
-   * Tần số lấy mẫu ECG phải giữ cố định **$250\text{ Hz}$ ($4.0\text{ ms}$)**. Tuyệt đối không sử dụng hàm `delay()` trong các vòng lặp xử lý tín hiệu.
-   * Giao tiếp I2C MPU-6050 phải luôn thiết lập `Wire.setTimeOut(20)` để chống treo CPU khi lỏng dây tiếp xúc.
-2. **Quy chuẩn Xử lý Tín hiệu trên MATLAB:**
-   * Mọi bộ lọc số IIR xử lý theo từng khối gói tin (Block processing) bắt buộc phải duy trì biến trạng thái trễ $\mathbf{z}_{bp}$ để tránh hiện tượng rung cạnh quá độ (Transient ringing).
-   * Luôn sử dụng bộ lọc trung vị `median()` khi tính toán nhịp tim từ các khoảng RR để triệt tiêu các đỉnh nhiễu co cơ EMG hoặc va đập bất ngờ.
+### 1.2. Signal Processing Environment (MATLAB)
+* Requires **MATLAB R2020a** or later.
+* Required Toolboxes:
+  * *Signal Processing Toolbox* (for IIR Butterworth filtering and MWI numerical integration).
+  * *Instrument Control Toolbox* (for USB Serial communication).
 
 ---
 
-## 🔀 3. QUY TRÌNH TẠO PULL REQUEST (PR WORKFLOW)
+## 📝 2. CODING CONVENTIONS
 
-1. **Fork** repository này về tài khoản GitHub của bạn.
-2. Tạo nhánh làm việc mới cho tính năng hoặc bản sửa lỗi:
+1. **Sampling Period & Real-Time Constraints (C++ / Arduino):**
+   * The ECG sampling frequency must remain fixed at **$250\text{ Hz}$ ($4.0\text{ ms}$)**. Never use blocking `delay()` calls inside signal acquisition loops.
+   * MPU-6050 I2C communication must always configure `Wire.setTimeOut(20)` to prevent CPU lockups if a wire loosens.
+2. **MATLAB Signal Processing Standards:**
+   * All IIR digital filters operating in block-processing mode must preserve delay state variables $\mathbf{z}_{bp}$ to eliminate transient edge ringing.
+   * Always use a `median()` filter when computing heart rate from RR intervals to reject EMG muscle artifacts or sudden motion spikes.
+
+---
+
+## 🔀 3. PULL REQUEST (PR) WORKFLOW
+
+1. **Fork** this repository to your GitHub account.
+2. Create a feature or bugfix branch:
    ```bash
-   git checkout -b feature/ten-tinh-nang-moi
+   git checkout -b feature/new-feature-name
    ```
-3. Commit các thay đổi với thông điệp rõ ràng theo chuẩn Conventional Commits:
-   * `feat: them tinh nang canh bao rung lắc`
-   * `fix: sua loi mat ket noi i2c mpu6050`
-   * `docs: cap nhat so do dau noi`
-4. Push nhánh lên GitHub và tạo **Pull Request (PR)** về nhánh `main` của repo gốc.
-5. Mô tả rõ mục tiêu thay đổi, kết quả đo kiểm thực nghiệm và ảnh chụp biểu đồ đối chiếu nếu có.
+3. Commit changes using clear Conventional Commits messages:
+   * `feat: add vibration alert threshold`
+   * `fix: resolve mpu6050 i2c timeout issue`
+   * `docs: update hardware pinout diagram`
+4. Push your branch to GitHub and open a **Pull Request (PR)** targeting the `main` branch.
+5. Clearly describe the motivation for the change, experimental verification results, and comparison plots if applicable.
 
 ---
 
-## ⚕️ 4. CAM KẾT ĐẠO ĐỨC Y SINH (BIOMEDICAL ETHICS)
-* Dự án này được phát triển cho mục đích học thuật, nghiên cứu và giáo dục. Mọi dữ liệu ECG thực nghiệm được thu thập phải có sự đồng thuận của người thử nghiệm và đảm bảo an toàn điện học (chỉ dùng nguồn pin hoặc cổng USB laptop chạy bằng pin).
+## ⚕️ 4. BIOMEDICAL ETHICS COMMITMENT
+* This project is developed strictly for academic, research, and educational purposes. All experimental ECG recordings must be collected with the informed consent of the participant and under strict electrical safety precautions (battery power or battery-powered laptop USB only).

@@ -1,26 +1,26 @@
-# 📜 QUY TẮC ỨNG XỬ CỘNG ĐỒNG (CODE OF CONDUCT)
+# 📜 Contributor Covenant Code of Conduct
 ## Contributor Covenant Code of Conduct v2.1
 
-### 🤝 1. Cam kết của chúng tôi
-Với tư cách là những người đóng góp và quản lý dự án **Hệ thống IoMT Giám sát Điện tim & Cảnh báo Té ngã**, chúng tôi cam kết tạo ra một môi trường cởi mở, hòa nhập, tôn trọng và không có sự quấy rối cho tất cả mọi người, không phân biệt độ tuổi, trình độ học vấn, giới tính, quốc tịch hoặc quan điểm học thuật.
+### 🤝 1. Our Pledge
+As contributors and maintainers of the **IoMT Real-Time ECG Monitoring & Fall Detection System**, we pledge to foster an open, inclusive, respectful, and harassment-free environment for everyone, regardless of age, academic level, gender, nationality, or technical perspective.
 
 ---
 
-### 🌟 2. Chuẩn mực ứng xử tích cực
-Các hành vi thúc đẩy môi trường nghiên cứu tích cực bao gồm:
-* Sử dụng ngôn từ văn minh, lịch sự và mang tính xây dựng.
-* Tôn trọng các ý kiến phản biện học thuật và góc nhìn kỹ thuật khác nhau.
-* Tập trung vào những gì mang lại lợi ích tốt nhất cho sự phát triển của đề tài và cộng đồng.
-* Đưa ra phản hồi kỹ thuật thấu đáo và chấp nhận những góp ý mang tính hoàn thiện.
+### 🌟 2. Expected Behavior
+Behaviors that contribute to a positive research and development environment include:
+* Using welcoming, polite, and constructive language.
+* Respecting differing academic critiques and technical viewpoints.
+* Focusing on what is best for the advancement of the project and the community.
+* Providing thoughtful technical feedback and gracefully accepting constructive suggestions.
 
 ---
 
-### 🚫 3. Các hành vi không được chấp nhận
-* Sử dụng ngôn từ xúc phạm, miệt thị hoặc đả kích cá nhân.
-* Phát tán mã độc hại, gây mất an toàn phần cứng hoặc rò rỉ dữ liệu sinh hiệu nhạy cảm của người thử nghiệm.
-* Đạo văn hoặc sao chép mã nguồn mà không trích dẫn nguồn gốc tác giả theo chuẩn mực liêm chính học thuật.
+### 🚫 3. Unacceptable Behavior
+* Using insulting, derogatory, or personally attacking language.
+* Distributing malicious code, compromising hardware safety, or leaking sensitive physiological telemetry of test subjects.
+* Plagiarizing or copying source code without proper academic attribution to the original authors.
 
 ---
 
-### 🛡️ 4. Trách nhiệm & Thực thi
-Người quản trị dự án (**TsByinChei - [@tsbyinchei](https://github.com/tsbyinchei)**) có trách nhiệm làm rõ và duy trì các chuẩn mực ứng xử này. Mọi trường hợp vi phạm có thể được báo cáo trực tiếp qua GitHub Issues hoặc liên hệ với tác giả để được xử lý công bằng.
+### 🛡️ 4. Enforcement & Responsibilities
+The project maintainer (**TsByinChei - [@tsbyinchei](https://github.com/tsbyinchei)**) is responsible for clarifying and enforcing these standards of acceptable behavior. Any violations may be reported directly via GitHub Issues or by contacting the author for fair resolution.

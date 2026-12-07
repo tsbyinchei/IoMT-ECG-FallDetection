@@ -1,362 +1,361 @@
-# 🏗️ TÀI LIỆU ĐẶC TẢ KIẾN TRÚC KỸ THUẬT HỆ THỐNG IoMT
-## THIẾT KẾ HỆ THỐNG IoT THEO DÕI ĐIỆN TIM, THÂN NHIỆT VÀ CẢNH BÁO TÉ NGÃ TỪ XA CHO NGƯỜI CAO TUỔI TẠI NHÀ
+# 🏗️ IoMT SYSTEM TECHNICAL ARCHITECTURE SPECIFICATION
+## DESIGN OF AN IoT SYSTEM FOR REMOTE MONITORING OF ECG, BODY TEMPERATURE AND FALL DETECTION FOR THE ELDERLY AT HOME
 
-> **Đề tài:** Thiết kế hệ thống IoT theo dõi điện tim, thân nhiệt và cảnh báo té ngã từ xa cho người cao tuổi tại nhà  
-> **Tên tiếng Anh:** Design of an IoT System for Remote Monitoring of ECG, Body Temperature and Fall Detection for the Elderly at Home  
-> **Tác giả:** [TsByinChei](https://github.com/tsbyinchei)  
-> **Kho mã nguồn:** [IoMT-ECG-FallDetection](https://github.com/tsbyinchei/IoMT-ECG-FallDetection)  
-> **Phiên bản:** 2.0 (Engineering Architecture Release)
-
----
-
-## 📑 MỤC LỤC
-1. [Tổng quan Kiến trúc & Bối cảnh Ứng dụng](#1-tổng-quan-kiến-trúc--bối-cảnh-ứng-dụng)
-2. [Phân hệ Phần cứng: Cảm biến, Cơ cấu Chấp hành & Vi điều khiển](#2-phân-hệ-phần-cứng-cảm-biến-cơ-cấu-chấp-hành--vi-điều-khiển)
-3. [Mô hình Luồng Dữ liệu & Chu trình Xử lý Tín hiệu Y sinh](#3-mô-hình-luồng-dữ-liệu--chu-trình-xử-lý-tín-hiệu-y-sinh)
-4. [Các Mô hình Truyền Dữ liệu trong Hệ thống IoT](#4-các-mô-hình-truyền-dữ-liệu-trong-hệ-thống-iot)
-5. [Kiến trúc Giao thức Truyền thông & Cơ chế Bảo mật SSL/TLS Let's Encrypt](#5-kiến-trúc-giao-thức-truyền-thông--cơ-chế-bảo-mật-ssltls-lets-encrypt)
-6. [Mô hình Kiến trúc Phân tầng Chức năng IoT (Functional Layers)](#6-mô-hình-kiến-trúc-phân-tầng-chức-năng-iot-functional-layers)
-7. [Mô hình Truyền thông 4 Lớp IoT Đối sánh với OSI & TCP/IP](#7-mô-hình-truyền-thông-4-lớp-iot-đối-sánh-với-osi--tcpip)
-8. [Các Cơ chế Kỹ thuật Tối ưu Hóa & Khả năng Chịu lỗi Hệ thống](#8-các-cơ-chế-kỹ-thuật-tối-ưu-hóa--khả-năng-chịu-lỗi-hệ-thống)
-9. [Phụ lục Danh mục Mã nguồn & Tài liệu Tham chiếu](#9-phụ-lục-danh-mục-mã-nguồn--tài-liệu-tham-chiếu)
+> **Project:** Design of an IoT System for Remote Monitoring of ECG, Body Temperature and Fall Detection for the Elderly at Home  
+> **Author:** [TsByinChei](https://github.com/tsbyinchei)  
+> **Repository:** [IoMT-ECG-FallDetection](https://github.com/tsbyinchei/IoMT-ECG-FallDetection)  
+> **Version:** 2.0 (Engineering Architecture Release)
 
 ---
 
-## 1. TỔNG QUAN KIẾN TRÚC & BỐI CẢNH ỨNG DỤNG
+## 📑 TABLE OF CONTENTS
+1. [Architecture Overview & Application Context](#1-architecture-overview--application-context)
+2. [Hardware Subsystem: Sensors, Actuators & Microcontrollers](#2-hardware-subsystem-sensors-actuators--microcontrollers)
+3. [Data Flow Model & Biomedical Signal Processing Pipeline](#3-data-flow-model--biomedical-signal-processing-pipeline)
+4. [Data Communication Models in the IoT System](#4-data-communication-models-in-the-iot-system)
+5. [Communication Protocol Architecture & Let's Encrypt SSL/TLS Security Mechanism](#5-communication-protocol-architecture--lets-encrypt-ssltls-security-mechanism)
+6. [IoT Functional Layered Architecture](#6-iot-functional-layered-architecture)
+7. [4-Layer IoT Communication Model Mapped to OSI & TCP/IP](#7-4-layer-iot-communication-model-mapped-to-osi--tcpip)
+8. [Optimization Mechanisms & System Fault Tolerance](#8-optimization-mechanisms--system-fault-tolerance)
+9. [Appendix: Source Code & Reference Documentation](#9-appendix-source-code--reference-documentation)
 
-### 1.1. Bối cảnh Kỹ thuật & Thực tiễn Đề tài
-Đối với người cao tuổi sinh sống tại gia đình, viện dưỡng lão hoặc sống một mình, ba rủi ro sức khỏe nguy hiểm và phổ biến nhất cần giám sát liên tục gồm:
-- **Biến cố Loạn nhịp tim (Cardiac Arrhythmias):** Các cơn rung nhĩ, nhịp nhanh kịch phát hoặc ngoại tâm thu nguy hiểm thường xuất hiện thoáng qua trong sinh hoạt hàng ngày, đòi hỏi thu nhận sóng điện tim (ECG) liên tục thời gian thực với tần số lấy mẫu cao ($\ge 200\text{ Hz}$).
-- **Bất thường Thân nhiệt (Body Temperature):** Người cao tuổi có khả năng điều hòa thân nhiệt suy giảm, dễ bị sốt cao nhiễm trùng hoặc hạ thân nhiệt đột ngột vào ban đêm, cần được theo dõi định kỳ liên tục để người nhà kịp thời xử lý.
-- **Tai nạn Té ngã (Fall Incidents):** Người già bị ngã thường mất ý thức, chấn thương hoặc gãy xương, dẫn đến hội chứng "Nằm bất động kéo dài" (Long Lie) mà không thể với tới điện thoại để gọi người thân. Việc phát hiện cú va đập và gửi cảnh báo khẩn cấp từ xa tức thì đóng vai trò quyết định "thời gian vàng" cứu hộ.
+---
 
-### 1.2. Giải pháp Kiến trúc IoT Toàn diện của Đề tài
-Hệ thống được thiết kế theo mô hình **Điện toán Biên kết hợp Đám mây (Edge-Cloud Hybrid Architecture)**, phục vụ theo dõi trọn vẹn 3 thông số sinh hiệu và biến cố cho người cao tuổi tại nhà:
-- **Nút cảm biến đeo người (Wearable Node - ESP32-C3):** Thiết bị nhỏ gọn đeo trên ngực người cao tuổi, đo liên tục điện thế tim (AD8232 @ 250Hz), gia tốc chuyển động 3 chiều (MPU-6050 @ 125Hz) và thân nhiệt biểu mô (DS18B20 1-Wire).
-- **Trạm trung tâm xử lý biên (Edge Gateway - ESP32):** Đặt tại phòng ngủ hoặc phòng khách, thu nhận dữ liệu nội bộ qua Wi-Fi, chạy thuật toán lọc số IIR Notch 50Hz, Pan-Tompkins tính nhịp tim BPM, hiển thị màn hình OLED 60 FPS, kích hoạt còi hú báo động lớn khi phát hiện ngã và chuyển tiếp dữ liệu lên Cloud.
-- **Hạ tầng Đám mây & Giám sát Từ xa cho Người thân:** Định tuyến thông điệp qua MQTT Broker mã hóa TLS 1.3, cập nhật Web Dashboard trực quan và kích hoạt tin nhắn cấp cứu tức thời qua Telegram Bot & Zalo API đến điện thoại của người nhà.
+## 1. ARCHITECTURE OVERVIEW & APPLICATION CONTEXT
+
+### 1.1. Technical & Practical Context
+For elderly individuals living at home, in nursing facilities, or alone, three critical and common health risks require continuous monitoring:
+- **Cardiac Arrhythmias:** Atrial fibrillation episodes, paroxysmal tachycardia, or dangerous premature contractions often occur transiently during daily activities, requiring continuous real-time electrocardiogram (ECG) acquisition at a high sampling rate ($\ge 200\text{ Hz}$).
+- **Body Temperature Abnormalities:** Elderly individuals have impaired thermoregulation, making them susceptible to high infection-related fevers or sudden nocturnal hypothermia, requiring continuous periodic monitoring so caregivers can intervene promptly.
+- **Fall Incidents:** Elderly individuals who fall often lose consciousness or suffer injuries and fractures, leading to "Long Lie" syndrome where they cannot reach a phone to call for help. Detecting the impact and sending an immediate remote emergency alert is critical to preserving the "golden hour" for rescue.
+
+### 1.2. Comprehensive IoT Architecture Solution
+The system is designed around an **Edge-Cloud Hybrid Architecture**, providing end-to-end monitoring of three vital signs and critical events for elderly patients at home:
+- **Wearable Sensor Node (ESP32-C3):** A compact chest-worn device that continuously measures cardiac biopotential (AD8232 @ 250Hz), 3-axis motion acceleration (MPU-6050 @ 125Hz), and skin surface temperature (DS18B20 1-Wire).
+- **Edge Processing Gateway (ESP32):** Placed in the bedroom or living room, it receives local sensor data over Wi-Fi, runs a 50Hz IIR Notch digital filter and the Pan-Tompkins BPM algorithm, renders a 60 FPS OLED display, triggers a high-decibel alarm buzzer on fall detection, and forwards data to the Cloud.
+- **Cloud Infrastructure & Remote Caregiver Monitoring:** Routes messages through a TLS 1.3-encrypted MQTT Broker, updates an interactive Web Dashboard, and dispatches instant emergency alerts via Telegram Bot & Zalo API to family members' phones.
 
 ```mermaid
 flowchart LR
-    A["Node C3 (Cảm biến đeo ngực)"] -->|"UDP Datagram (4ms/mẫu)"| B["Gateway ESP32 (Trạm trung tâm)"]
+    A["Node C3 (Chest-Worn Sensor)"] -->|"UDP Datagram (4ms/sample)"| B["Gateway ESP32 (Edge Hub)"]
     B -->|"WSS / TLS 1.3 (Port 443)"| C["EMQX MQTT Broker (Cloud Server)"]
-    C --> D["Web Dashboard Giám sát"]
+    C --> D["Web Monitoring Dashboard"]
     C --> E["Telegram / Zalo Alert Bot"]
     B -->|"UART 115200 Baud"| F["MATLAB Analytics Engine"]
 ```
 
 ---
 
-## 2. PHÂN HỆ PHẦN CỨNG: CẢM BIẾN, CƠ CẤU CHẤP HÀNH & VI ĐIỀU KHIỂN
+## 2. HARDWARE SUBSYSTEM: SENSORS, ACTUATORS & MICROCONTROLLERS
 
-Kiến trúc phần cứng của hệ thống phân định rõ ràng giữa các phần tử **Cảm biến (Input/Sensors)**, **Khối Xử lý Trung tâm (Processing/MCUs)** và **Cơ cấu Chấp hành (Output/Actuators)**:
+The hardware architecture clearly separates **Sensors (Input)**, **Processing Units (MCUs)**, and **Actuators (Output)**:
 
-| Phân loại Phân hệ | Linh kiện / Thiết bị | Chuẩn Giao tiếp | Tần số / Thông số Hoạt động | Vai trò Kỹ thuật trong Hệ thống |
+| Subsystem Category | Component / Device | Interface Standard | Operating Frequency / Specs | Technical Role in the System |
 | :--- | :--- | :--- | :--- | :--- |
-| **Cảm biến** | **AD8232** (Analog Front-End) | Analog Voltage + GPIO | $250\text{ Hz}$ (Chu kỳ $4\text{ ms}$) | Thu nhận vi điện thế tim $\mu\text{V}$, khuếch đại, xuất tín hiệu $0\text{--}3.3\text{V}$ và cờ hở điện cực `LO+`/`LO-`. |
-| **Cảm biến** | **MPU-6050** (6-DOF IMU) | I2C Fast-Mode ($400\text{ kHz}$) | $125\text{ Hz}$ (Chu kỳ $8\text{ ms}$) | Đo gia tốc 3 trục ($\pm 8g$) và vận tốc góc xoay 3 trục ($\pm 2000^\circ/\text{s}$) phục vụ nhận diện va đập và tư thế. |
-| **Cảm biến** | **DS18B20** (Cảm biến Nhiệt) | Dallas 1-Wire Bus | $1\text{ Hz}$ (Chuyển đổi 12-bit) | Đo nhiệt độ biểu mô cơ thể, dải $-55^\circ\text{C} \text{ đến } +125^\circ\text{C}$, độ phân giải $0.0625^\circ\text{C}$, kiểm tra mã CRC-8. |
-| **Vi điều khiển** | **ESP32-C3 SuperMini** | On-chip RF, I2C, ADC, 1-Wire | CPU RISC-V 32-bit @ $160\text{ MHz} / 80\text{ MHz}$ | Thu thập dữ liệu sensor tại biên, quản lý máy trạng thái lấy mẫu, đóng gói UDP nhị phân 60 bytes (mở rộng 62 bytes có CRC-16). |
-| **Vi điều khiển** | **ESP32 Gateway Dev Module** | Dual-Core, I2C, UART, Wi-Fi | CPU Xtensa LX6 @ $240\text{ MHz}$ | Tiếp nhận UDP, lọc số IIR Notch 50Hz, thuật toán Pan-Tompkins, điều khiển OLED, mã hóa MQTT TLS 1.3. |
-| **Cơ cấu Chấp hành** | **Active Buzzer** | Digital Output (GPIO 23) | Tần số âm học $\approx 2.3\text{ kHz}$ | Phát tín hiệu âm thanh cảnh báo decibel cao ($\ge 85\text{ dB}$), chế độ chốt giữ khẩn cấp (Latching Siren). |
-| **Cơ cấu Chấp hành** | **Màn hình OLED SH1106** | I2C Hardware ($400\text{ kHz}$) | Độ phân giải $128 \times 64\text{ px}$ | Kết xuất đồ thị sóng điện tim cuộn 60 FPS, chỉ số sinh hiệu (HR, Temp, SMV) và chẩn đoán kết nối mạng. |
-| **Cơ cấu Chấp hành** | **Đèn LED Báo trạng thái** | Digital Output (GPIO 8 trên C3) | Tần số nhấp nháy $2\text{--}10\text{ Hz}$ | Phản hồi trực quan trạng thái liên kết vô tuyến và trạng thái chuyển vùng mạng (Network Roaming). |
+| **Sensor** | **AD8232** (Analog Front-End) | Analog Voltage + GPIO | $250\text{ Hz}$ ($4\text{ ms}$ period) | Acquires $\mu\text{V}$-level cardiac biopotentials, amplifies them, outputs $0\text{--}3.3\text{V}$ analog signal and `LO+`/`LO-` leads-off flags. |
+| **Sensor** | **MPU-6050** (6-DOF IMU) | I2C Fast-Mode ($400\text{ kHz}$) | $125\text{ Hz}$ ($8\text{ ms}$ period) | Measures 3-axis acceleration ($\pm 8g$) and 3-axis angular velocity ($\pm 2000^\circ/\text{s}$) for impact and posture detection. |
+| **Sensor** | **DS18B20** (Temperature Sensor) | Dallas 1-Wire Bus | $1\text{ Hz}$ (12-bit conversion) | Measures body surface temperature across $-55^\circ\text{C} \text{ to } +125^\circ\text{C}$ with $0.0625^\circ\text{C}$ resolution and CRC-8 verification. |
+| **Microcontroller** | **ESP32-C3 SuperMini** | On-chip RF, I2C, ADC, 1-Wire | 32-bit RISC-V CPU @ $160\text{ MHz} / 80\text{ MHz}$ | Acquires edge sensor data, manages sampling state machine, packs 60-byte binary UDP frames (extended 62-byte with CRC-16). |
+| **Microcontroller** | **ESP32 Gateway Dev Module** | Dual-Core, I2C, UART, Wi-Fi | Xtensa LX6 CPU @ $240\text{ MHz}$ | Receives UDP streams, executes 50Hz IIR Notch filter, Pan-Tompkins algorithm, OLED rendering, and TLS 1.3 MQTT encryption. |
+| **Actuator** | **Active Buzzer** | Digital Output (GPIO 23) | Acoustic frequency $\approx 2.3\text{ kHz}$ | Emits high-decibel audio alarm ($\ge 85\text{ dB}$) in emergency Latching Siren mode. |
+| **Actuator** | **SH1106 OLED Display** | Hardware I2C ($400\text{ kHz}$) | $128 \times 64\text{ px}$ resolution | Renders 60 FPS scrolling ECG waveform, vital signs (HR, Temp, SMV), and network diagnostics. |
+| **Actuator** | **Status Indicator LED** | Digital Output (GPIO 8 on C3) | Blink rate $2\text{--}10\text{ Hz}$ | Provides visual feedback for wireless link status and Network Roaming state. |
 
 ---
 
-### 2.1. Đặc tả Chi tiết Các Vi điều khiển (Microcontrollers)
+### 2.1. Detailed Microcontroller Specifications
 
-#### A. Vi điều khiển Node Cảm biến Đeo: [ESP32-C3 SuperMini](ESP32C3%20Example/ESP32C3%20Example.ino)
-- **Kiến trúc Vi xử lý:** Lõi đơn 32-bit RISC-V RV32IMC, xung nhịp tối đa $160\text{ MHz}$, tích hợp $400\text{ KB}$ SRAM và $384\text{ KB}$ ROM.
-- **Kích thước & Trọng lượng:** Form-factor siêu thu nhỏ ($22.5 \times 18\text{ mm}$), phù hợp tuyệt đối cho thiết bị y sinh đeo ngực (Wearable Holter/Patch).
-- **Hệ thống Thu thập Tín hiệu:**
-  - Kênh ADC nội vi 12-bit (chân GPIO 1 / ADC1_CH1) với bộ điều chỉnh điện áp tham chiếu nội suy đa thức, triệt tiêu sai số phi tuyến ở hai đầu biên $0\text{V}$ và $3.3\text{V}$.
-  - Giao diện I2C phần cứng tốc độ $400\text{ kHz}$ kết nối MPU-6050 (SDA: GPIO 6, SCL: GPIO 7), các chân GPIO 2 và GPIO 3 sử dụng cho tín hiệu ngõ báo hở điện cực AD8232 (LO-, LO+).
-  - Giao diện 1-Wire phần mềm xung nhịp vi giây kết nối cảm biến thân nhiệt DS18B20 (GPIO 4).
-- **Trách nhiệm Hệ thống:**
-  1. Duy trì bộ định thời chính xác bằng hàm vi giây nội tại (`micros()`) để lấy mẫu ECG cố định tại $250\text{ Hz}$ (sai số $< 5\mu\text{s}$).
-  2. Vận hành máy trạng thái bất đồng bộ (Non-blocking State Machine) đọc DS18B20 nhằm loại bỏ hoàn toàn hiện tượng nghẽn CPU $750\text{ ms}$ khi cảm biến chuyển đổi nhiệt độ.
-  3. Gom bộ đệm nhị phân 25 mẫu ECG thành khung truyền dữ liệu cố định **62 bytes** (tích hợp CRC-16-CCITT) và truyền phát qua giao thức UDP Datagram Socket.
+#### A. Wearable Sensor Node MCU: [ESP32-C3 SuperMini](ESP32C3%20Example/ESP32C3%20Example.ino)
+- **Processor Architecture:** Single-core 32-bit RISC-V RV32IMC, max clock $160\text{ MHz}$, integrated $400\text{ KB}$ SRAM and $384\text{ KB}$ ROM.
+- **Form Factor & Weight:** Ultra-compact footprint ($22.5 \times 18\text{ mm}$), ideal for chest-worn biomedical devices (Wearable Holter/Patch).
+- **Signal Acquisition Subsystem:**
+  - Internal 12-bit ADC channel (GPIO 1 / ADC1_CH1) with polynomial-interpolated reference voltage calibration to eliminate non-linear error at the $0\text{V}$ and $3.3\text{V}$ rails.
+  - Hardware I2C interface at $400\text{ kHz}$ connected to MPU-6050 (SDA: GPIO 6, SCL: GPIO 7); GPIO 2 and GPIO 3 are used for AD8232 leads-off detection signals (LO-, LO+).
+  - Microsecond-timed software 1-Wire interface connected to the DS18B20 temperature sensor (GPIO 4).
+- **System Responsibilities:**
+  1. Maintain a precision microsecond timer (`micros()`) for fixed-rate ECG sampling at $250\text{ Hz}$ (jitter $< 5\mu\text{s}$).
+  2. Run a Non-blocking State Machine for reading DS18B20 to completely eliminate the $750\text{ ms}$ CPU stall during temperature conversion.
+  3. Buffer 25 ECG samples into a fixed **62-byte** binary frame (with CRC-16-CCITT) and transmit over a UDP Datagram Socket.
 
-#### B. Vi điều khiển Trạm Biên Xử lý: [ESP32 Gateway (Xtensa Dual-Core LX6)](ESP32%20Example/ESP32%20Example.ino)
-- **Kiến trúc Vi xử lý:** 2 nhân xử lý độc lập (Core 0 và Core 1) kiến trúc Tensilica Xtensa LX6 32-bit, xung nhịp $240\text{ MHz}$, tích hợp $520\text{ KB}$ SRAM.
-- **Mô hình Đa luồng Thực thi (SMP Concurrency):**
-  - **Core 0:** Phụ trách toàn bộ ngăn xếp giao thức mạng (TCP/IP, Wi-Fi Driver, mã hóa SSL/TLS 1.3 mbedTLS, SNTP Synchronization và tiến trình MQTT Client daemon).
-  - **Core 1:** Chuyên biệt xử lý luồng tính toán số thực (Digital Signal Processing): Bộ lọc số IIR Notch 50Hz, giải thuật đỉnh sóng Pan-Tompkins QRS, render màn hình OLED SH1106 và giám sát ngắt GPIO nút nhấn.
-- **Trách nhiệm Hệ thống:**
-  1. Khởi tạo đồng thời hai giao diện mạng vô tuyến (Dual Wi-Fi Mode: SoftAP + Station).
-  2. Tiếp nhận luồng gói tin UDP từ Node C3 qua cổng cục bộ 4210.
-  3. Tính toán nhịp tim tức thời (BPM) và giải thuật thẩm định té ngã 2 giai đoạn.
-  4. Duy trì phiên kết nối bảo mật WSS với Cloudflare Edge và kích hoạt chuỗi cảnh báo khẩn cấp.
+#### B. Edge Processing Gateway MCU: [ESP32 Gateway (Xtensa Dual-Core LX6)](ESP32%20Example/ESP32%20Example.ino)
+- **Processor Architecture:** Independent Dual-Core (Core 0 and Core 1) 32-bit Tensilica Xtensa LX6, $240\text{ MHz}$ clock, $520\text{ KB}$ SRAM.
+- **SMP Concurrency Model:**
+  - **Core 0:** Handles the entire network protocol stack (TCP/IP, Wi-Fi Driver, mbedTLS SSL/TLS 1.3 encryption, SNTP Synchronization, and the MQTT Client daemon).
+  - **Core 1:** Dedicated to real-time floating-point Digital Signal Processing (DSP): 50Hz IIR Notch filter, Pan-Tompkins QRS peak detection, SH1106 OLED rendering, and GPIO button interrupt monitoring.
+- **System Responsibilities:**
+  1. Simultaneously initialize dual wireless network interfaces (Dual Wi-Fi Mode: SoftAP + Station).
+  2. Receive UDP packet streams from Node C3 on local port 4210.
+  3. Compute instantaneous heart rate (BPM) and execute the two-stage fall verification algorithm.
+  4. Maintain a secure WSS connection to Cloudflare Edge and trigger the emergency alert pipeline.
 
 ---
 
-### 2.2. Đặc tả Kỹ thuật Các Cảm biến Y sinh (Biomedical Sensors)
+### 2.2. Biomedical Sensor Technical Specifications
 
-#### A. Cảm biến Điện tim AD8232 (Biopotential Analog Front-End)
-- **Nguyên lý Hoạt động:** Hoạt động điện của cơ tim tạo ra các gradient điện thế lan truyền ra bề mặt biểu bì ở biên độ cực nhỏ ($\approx 0.5\text{--}4\text{ mV}$). Module AD8232 tích hợp mạch khuếch đại đo lường (Instrumentation Amplifier), bộ lọc thông cao 2 cực ($0.5\text{ Hz}$) để chặn điện thế trôi phân cực tiếp xúc điện cực-da (Half-cell potential), và bộ lọc thông thấp 3 cực ($40\text{ Hz}$) để triệt tiêu can nhiễu co cơ (EMG noise).
-- **Cấu hình Đạo trình (Lead Placement):**
-  - Điện cực Đỏ (RA - Right Arm): Đặt dưới xương đòn ngực phải.
-  - Điện cực Vàng (LA - Left Arm): Đặt dưới xương đòn ngực trái.
-  - Điện cực Xanh lá (RL - Right Leg): Đặt tại hông dưới xương sườn hoặc vùng bụng làm điện cực tham chiếu triệt nhiễu đồng pha (Right Leg Drive - RLD).
-- **Cơ chế Phát hiện Hở Điện cực (Leads-Off Detection):**
-  - AD8232 tích hợp mạch so sánh dòng rò siêu nhỏ ($100\text{ nA}$) qua hai chân logic số `LO+` (GPIO 6) và `LO-` (GPIO 7).
-  - Khi một trong các miếng điện cực bị bong tróc khỏi da bệnh nhân, mạch so sánh lập tức kéo chân logic lên mức HIGH. Node C3 lập tức thiết lập cờ `leadsOff = 1`, Gateway chuyển trạng thái hiển thị OLED sang `"HO DIEN CUC!"` và tạm dừng thuật toán tính BPM để tránh cảnh báo nhịp tim sai lệch.
+#### A. AD8232 ECG Sensor (Biopotential Analog Front-End)
+- **Operating Principle:** Cardiac muscle electrical activity generates tiny voltage gradients that propagate to the skin surface at micro-level amplitudes ($\approx 0.5\text{--}4\text{ mV}$). The AD8232 integrates an Instrumentation Amplifier, a 2-pole high-pass filter ($0.5\text{ Hz}$) to reject electrode-skin half-cell potential drift, and a 3-pole low-pass filter ($40\text{ Hz}$) to suppress electromyographic (EMG) muscle noise.
+- **Lead Placement Configuration:**
+  - Red Electrode (RA - Right Arm): Placed below the right clavicle.
+  - Yellow Electrode (LA - Left Arm): Placed below the left clavicle.
+  - Green Electrode (RL - Right Leg): Placed on the lower rib/hip or abdomen as the Right Leg Drive (RLD) common-mode reference electrode.
+- **Leads-Off Detection Mechanism:**
+  - The AD8232 integrates an ultra-low leakage current comparator ($100\text{ nA}$) via two digital logic pins: `LO+` (GPIO 6) and `LO-` (GPIO 7).
+  - When any electrode pad detaches from the patient's skin, the comparator immediately pulls the corresponding logic pin HIGH. Node C3 immediately sets `leadsOff = 1`, the Gateway switches the OLED display to `"HO DIEN CUC!"`, and pauses the BPM algorithm to prevent false heart rate alarms.
 
-#### B. Cảm biến Đo Quán tính MPU-6050 (6-DOF IMU)
-- **Đặc tính Đo đạc:** Tích hợp cảm biến gia tốc MEMS 3 trục ($A_x, A_y, A_z$) và con quay hồi chuyển MEMS 3 trục ($G_x, G_y, G_z$).
-- **Cấu hình Thanh ghi Phần cứng:**
-  - Dải đo gia tốc: $\pm 8g$ (Độ nhạy $4096\text{ LSB}/g$) nhằm thu nhận trọn vẹn đỉnh gia tốc va chạm cao tần mà không gây bão hòa bộ chuyển đổi ADC 16-bit nội vi.
-  - Dải đo vận tốc góc: $\pm 2000^\circ/\text{s}$ (Độ nhạy $16.4\text{ LSB}/(^\circ/\text{s})$).
-  - Bộ lọc thông thấp kỹ thuật số tích hợp (DLPF - Digital Low-Pass Filter): Băng thông $260\text{ Hz}$ để bảo toàn dạng sóng phản chấn va đập.
-- **Giải thuật Nhận diện Tư thế & Động học:**
-  - **Vector Gia tốc Tổng hợp (Signal Magnitude Vector - SMV):**
+#### B. MPU-6050 Inertial Measurement Unit (6-DOF IMU)
+- **Measurement Characteristics:** Integrates a 3-axis MEMS accelerometer ($A_x, A_y, A_z$) and a 3-axis MEMS gyroscope ($G_x, G_y, G_z$).
+- **Hardware Register Configuration:**
+  - Acceleration range: $\pm 8g$ ($4096\text{ LSB}/g$ sensitivity) to capture high-frequency impact peaks without saturating the internal 16-bit ADC.
+  - Angular velocity range: $\pm 2000^\circ/\text{s}$ ($16.4\text{ LSB}/(^\circ/\text{s})$ sensitivity).
+  - Integrated Digital Low-Pass Filter (DLPF): $260\text{ Hz}$ bandwidth to preserve impact shock waveforms.
+- **Posture & Kinematics Recognition Algorithm:**
+  - **Signal Magnitude Vector (SMV):**
     $$\text{SMV} = \sqrt{A_x^2 + A_y^2 + A_z^2}$$
-  - Trạng thái tĩnh (Người đứng/ngồi yên): $\text{SMV} \approx 1.0g$ (Gia tốc trọng trường).
-  - Trạng thái rơi tự do (Free Fall): $\text{SMV} \le 0.6g$.
-  - Trạng thái va đập sàn (Impact Shock): $\text{SMV} \ge 2.8g$.
-  - **Góc nghiêng Thân người (Tilt Angle $\theta$):**
+  - Static state (standing/sitting still): $\text{SMV} \approx 1.0g$ (gravitational acceleration).
+  - Free-fall state: $\text{SMV} \le 0.6g$.
+  - Floor impact shock: $\text{SMV} \ge 2.8g$.
+  - **Body Tilt Angle ($\theta$):**
     $$\theta = \arccos\left(\frac{A_z}{\text{SMV}}\right) \times \frac{180}{\pi}$$
-  - Khi $\theta \ge 40^\circ$ và vận tốc góc xoay tổng hợp $\omega = \sqrt{G_x^2 + G_y^2 + G_z^2} < 45^\circ/\text{s}$, hệ thống xác nhận đối tượng đang nằm bất động trên mặt phẳng sàn.
+  - When $\theta \ge 40^\circ$ and resultant angular velocity $\omega = \sqrt{G_x^2 + G_y^2 + G_z^2} < 45^\circ/\text{s}$, the system confirms the subject is lying motionless on the floor.
 
-#### C. Cảm biến Thân nhiệt Số DS18B20 (1-Wire Temperature Sensor)
-- **Đặc tính Kỹ thuật:** Cảm biến nhiệt bán dẫn kỹ thuật số giao tiếp chuẩn 1-Wire độc quyền của Dallas Semiconductor.
-- **Độ phân giải & Thời gian Chuyển đổi:** Cấu hình 12-bit (bước nhảy nhiệt độ $0.0625^\circ\text{C}$), thời gian trễ chuyển đổi nội bộ $t_{\text{conv}} \approx 750\text{ ms}$.
-- **Cơ chế Máy trạng thái Bất đồng bộ (Asynchronous State Machine):**
-  - Chu kỳ $1\text{s}$, máy trạng thái phát lệnh `0x44` (Convert T) rồi thoát ngay trong $2\text{ ms}$.
-  - CPU tiếp tục thực thi chu kỳ đọc ADC $4\text{ ms}$ của ECG mà không bị block.
-  - Sau $1000\text{ ms}$, máy trạng thái chuyển sang bước đọc thanh ghi cào (Scratchpad `0xBE`), thu nhận 9 byte dữ liệu và xác thực toàn vẹn bằng đa thức mã sửa sai **CRC-8**:
+#### C. DS18B20 Digital Temperature Sensor (1-Wire)
+- **Technical Characteristics:** Digital semiconductor temperature sensor communicating over Dallas Semiconductor's proprietary 1-Wire bus.
+- **Resolution & Conversion Time:** Configured at 12-bit ($0.0625^\circ\text{C}$ step size) with an internal conversion delay $t_{\text{conv}} \approx 750\text{ ms}$.
+- **Asynchronous State Machine:**
+  - Every $1\text{s}$, the state machine issues the `0x44` (Convert T) command and returns within $2\text{ ms}$.
+  - The CPU continues executing the $4\text{ ms}$ ECG ADC sampling loop without blocking.
+  - After $1000\text{ ms}$, the state machine transitions to reading the Scratchpad (`0xBE`), retrieves 9 bytes of data, and validates integrity using the **CRC-8** polynomial:
     $$P(x) = x^8 + x^5 + x^4 + 1$$
-  - Chỉ khi byte CRC nhận được trùng khớp hoàn toàn với phép tính CRC-8 trên 8 byte dữ liệu, giá trị nhiệt độ mới được cập nhật vào cấu trúc truyền tin.
+  - Only when the received CRC byte matches the computed CRC-8 over the 8 data bytes is the temperature value updated in the telemetry struct.
 
 ---
 
-### 2.3. Đặc tả Kỹ thuật Cơ cấu Chấp hành & Hiển thị (Actuators & Displays)
+### 2.3. Actuators & Display Technical Specifications
 
-#### A. Còi Báo Động Active Buzzer (GPIO 23)
-- Module còi báo Active Buzzer 5V kết nối trực tiếp chân điều khiển I/O với GPIO 23 của ESP32 Gateway.
-- Do còi Active Buzzer đã tích hợp sẵn mạch dao động nội bên trong, vi điều khiển chỉ cần kích hoạt mức logic CAO ($3.3\text{V}$) ra chân GPIO 23 là còi tự động phát âm thanh cảnh báo tần số cố định khoảng $2.5\text{ kHz}$ với cường độ âm thanh $\ge 85\text{ dB}$ ở khoảng cách $10\text{ cm}$. Dòng định mức hoạt động $\approx 30\text{ mA}$.
-- Hoạt động theo chế độ **Chốt giữ Khẩn cấp (Latching Alarm State)**: Khi có biến cố té ngã được xác nhận, còi duy trì kích hoạt liên tục cho đến khi người chăm sóc bấm nút vật lý BOOT trên Gateway hoặc gửi lệnh giải tỏa `{"cmd":"mute"}` từ Web Dashboard qua MQTT topic `biomed/gateway/cmd`.
+#### A. Active Alarm Buzzer (GPIO 23)
+- A 5V Active Buzzer module is driven directly via GPIO 23 of the ESP32 Gateway.
+- Because the Active Buzzer contains an internal oscillator circuit, driving GPIO 23 HIGH ($3.3\text{V}$) automatically produces a fixed-frequency $\approx 2.5\text{ kHz}$ alarm tone at $\ge 85\text{ dB}$ (measured at $10\text{ cm}$), drawing $\approx 30\text{ mA}$ nominal current.
+- Operates in **Latching Alarm State**: Once a fall event is confirmed, the buzzer remains continuously active until a caregiver presses the physical BOOT button on the Gateway or sends a `{"cmd":"mute"}` command from the Web Dashboard over MQTT topic `biomed/gateway/cmd`.
 
-#### B. Màn hình Đồ họa OLED SH1106 $1.3\text{ inch}$ (I2C)
-- Độ phân giải $128 \times 64$ điểm ảnh, điều khiển qua bus I2C địa chỉ `0x3C`.
-- Thiết kế phân trang giao diện người dùng (4 Trang Chức năng):
-  - **Trang 0 (ECG Waveform Focus):** Kết xuất đồ thị sóng điện tim cuộn theo thời gian thực (Rolling Buffer 128 điểm ảnh), tần số làm tươi $60\text{ FPS}$, hiển thị BPM và gia tốc SMV.
-  - **Trang 1 (Clinical Vitals):** Hiển thị tổng quan các chỉ số lâm sàng (BPM, Thân nhiệt $^\circ\text{C}$, Trạng thái cảnh báo: Sốt cao, Nhịp nhanh, Nhịp chậm, Hở điện cực).
-  - **Trang 2 (Motion & Fall Diagnostics):** Hiển thị thanh đo đồ họa lực gia tốc tức thời ($0\text{--}4.0g$), vạch đánh dấu ngưỡng ngã $2.2g$ và bộ đếm tổng số lần té ngã tích lũy.
-  - **Trang 3 (System & Network Diagnostics):** Hiển thị trạng thái kết nối Wi-Fi Router, địa chỉ IP cục bộ, trạng thái phiên MQTT WSS Cloud và bộ đếm tổng số gói tin UDP đã thu nhận.
+#### B. $1.3\text{-inch}$ SH1106 Graphic OLED Display (I2C)
+- $128 \times 64$ pixel resolution, controlled over the I2C bus at address `0x3C`.
+- Multi-page UI design (4 Functional Pages):
+  - **Page 0 (ECG Waveform Focus):** Renders a real-time scrolling ECG waveform (128-pixel Rolling Buffer) at $60\text{ FPS}$, alongside BPM and SMV acceleration.
+  - **Page 1 (Clinical Vitals):** Displays a clinical summary (BPM, Body Temperature $^\circ\text{C}$, and alert statuses: High Fever, Tachycardia, Bradycardia, Leads-Off).
+  - **Page 2 (Motion & Fall Diagnostics):** Displays a live acceleration bar gauge ($0\text{--}4.0g$), a $2.2g$ fall threshold marker, and a cumulative fall event counter.
+  - **Page 3 (System & Network Diagnostics):** Displays Wi-Fi Router connection status, local IP address, MQTT WSS Cloud session status, and total received UDP packet count.
 
 ---
 
-## 3. MÔ HÌNH LUỒNG DỮ LIỆU & CHU TRÌNH XỬ LÝ TÍN HIỆU Y SINH
+## 3. DATA FLOW MODEL & BIOMEDICAL SIGNAL PROCESSING PIPELINE
 
-Quy trình tuần tự hóa dữ liệu sinh hiệu từ thời điểm xuất hiện điện thế trên biểu bì da đến khi kết xuất trên giao diện giám sát của người thân tuân thủ chu trình 5 bước nghiêm ngặt:
+The end-to-end telemetry pipeline—from skin-surface biopotential acquisition to caregiver dashboard visualization—follows a strict 5-step sequence:
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant Patient as Đối tượng Bệnh nhân
-    participant C3 as Node ESP32-C3 (Đeo trên ngực)
-    participant GW as Gateway ESP32 (Trạm Biên)
+    participant Patient as Patient Subject
+    participant C3 as Node ESP32-C3 (Chest-Worn)
+    participant GW as Gateway ESP32 (Edge Hub)
     participant Cloud as Cloudflare Edge & EMQX Broker
     participant Client as Web Dashboard & Alert Bots
 
-    Patient->>C3: Vi thế tim AD8232 & Vector gia tốc MPU-6050
-    Note over C3: Lấy mẫu ECG 250Hz (4ms) & IMU 125Hz (8ms)<br/>Đóng khung nhị phân 60-byte struct_message
-    C3->>GW: Phát Datagram UDP qua cổng 4210 (Độ trễ < 3ms)
-    Note over GW: Lọc số IIR Notch 50Hz triệt nhiễu điện lưới<br/>Pan-Tompkins QRS Detection -> Tính BPM<br/>Thẩm định ngã 2 giai đoạn (Impact & Post-fall)
-    alt Xác nhận Biến cố Té ngã hoặc Loạn nhịp Nguy kịch
-        GW-->>GW: Khóa còi Active Buzzer GPIO 23 liên tục
-        GW->>Client: Kích hoạt Webhook cảnh báo khẩn (Telegram / Zalo)
+    Patient->>C3: AD8232 Cardiac Biopotential & MPU-6050 Acceleration
+    Note over C3: Sample ECG @ 250Hz (4ms) & IMU @ 125Hz (8ms)<br/>Pack 60-byte binary struct_message
+    C3->>GW: Send UDP Datagram on Port 4210 (Latency < 3ms)
+    Note over GW: 50Hz IIR Notch Filter for mains hum removal<br/>Pan-Tompkins QRS Detection -> Compute BPM<br/>2-Stage Fall Verification (Impact & Post-fall)
+    alt Fall Event or Critical Arrhythmia Confirmed
+        GW-->>GW: Latch Active Buzzer on GPIO 23 continuously
+        GW->>Client: Trigger Emergency Webhooks (Telegram / Zalo)
     end
-    GW->>Cloud: Xuất bản gói JSON qua MQTT over WSS (Port 443 / TLS 1.3)
-    Cloud->>Client: Broadcast dữ liệu tới Web Dashboard (Canvas 60 FPS)
+    GW->>Cloud: Publish JSON Payload via MQTT over WSS (Port 443 / TLS 1.3)
+    Cloud->>Client: Broadcast Telemetry to Web Dashboard (Canvas 60 FPS)
 ```
 
-### Chi tiết 5 Bước Xử lý Kỹ thuật:
+### Detailed 5-Step Processing Pipeline:
 
-1. **Bước 1: Thu thập & Lượng tử hóa Tín hiệu tại Biên (Acquisition & Serialization):**
-   - Bộ chuyển đổi ADC của ESP32-C3 lượng tử hóa điện áp AD8232 với độ phân giải 12-bit ($0\text{--}4095$ mức) tại tần số $f_s = 250\text{ Hz}$.
-   - Cứ mỗi chu kỳ $100\text{ ms}$, bộ đệm thu thập đủ 25 mẫu ECG liên tục, kết hợp với các trường dữ liệu sinh hiệu khác để đóng gói vào cấu trúc nhị phân định dạng chặt chẽ:
+1. **Step 1: Edge Signal Acquisition & Serialization:**
+   - The ESP32-C3 ADC quantizes the AD8232 analog output at 12-bit resolution ($0\text{--}4095$ levels) at $f_s = 250\text{ Hz}$.
+   - Every $100\text{ ms}$, the buffer accumulates 25 consecutive ECG samples and packs them with the remaining vital fields into a tightly packed binary struct:
      ```cpp
-     // 1. Cấu trúc chuẩn định mức (Baseline Binary Struct - 60 Bytes):
+     // 1. Baseline Binary Struct (60 Bytes):
      typedef struct __attribute__((packed)) struct_message {
-       uint16_t ecgSamples[25]; // 50 bytes (25 mẫu x 2 bytes @ 250Hz = 100ms)
-       float    bodyTemp;       // 4 bytes  (Thân nhiệt bề mặt IEEE 754)
-       float    smv;            // 4 bytes  (Gia tốc toàn phần SMV cực đại)
-       uint8_t  leadsOff;       // 1 byte   (Cờ Smart Leads-off)
-       uint8_t  fallDetected;   // 1 byte   (Cờ xác nhận té ngã 2 giai đoạn)
-     } struct_message;          // Tổng cộng: đúng 60 bytes (50 + 4 + 4 + 1 + 1)
+       uint16_t ecgSamples[25]; // 50 bytes (25 samples x 2 bytes @ 250Hz = 100ms)
+       float    bodyTemp;       // 4 bytes  (IEEE 754 surface body temperature)
+       float    smv;            // 4 bytes  (Peak Signal Magnitude Vector)
+       uint8_t  leadsOff;       // 1 byte   (Smart Leads-off flag)
+       uint8_t  fallDetected;   // 1 byte   (Two-stage fall confirmation flag)
+     } struct_message;          // Total: exactly 60 bytes (50 + 4 + 4 + 1 + 1)
 
-     // 2. Cấu trúc mở rộng kiểm định toàn vẹn y tế (Extended Struct with CRC-16 - 62 Bytes):
-     // Tuân thủ tiêu chuẩn phần mềm thiết bị y tế IEC 62304 / ISO 13485:
+     // 2. Extended Medical Integrity Struct with CRC-16 (62 Bytes):
+     // Compliant with IEC 62304 / ISO 13485 medical device software standards:
      typedef struct __attribute__((packed)) struct_message_extended {
        uint16_t ecgSamples[25]; // 50 bytes
        float    bodyTemp;       // 4 bytes
        float    smv;            // 4 bytes
        uint8_t  leadsOff;       // 1 byte
        uint8_t  fallDetected;   // 1 byte
-       uint16_t crc16;          // 2 bytes  (Mã kiểm tra CRC-16-CCITT đa thức 0x1021)
-     } struct_message_extended; // Tổng cộng: đúng 62 bytes
+       uint16_t crc16;          // 2 bytes  (CRC-16-CCITT checksum, poly 0x1021)
+     } struct_message_extended; // Total: exactly 62 bytes
      ```
-2. **Bước 2: Truyền vận Không dây Nội vi (Low-latency Wireless Transport):**
-   - Khung dữ liệu nhị phân 60 bytes (hoặc 62 bytes mở rộng) được truyền phát thẳng qua giao thức **UDP Datagram Socket** trên cổng 4210 đến địa chỉ IP của Gateway.
-   - Cơ chế này không tiêu tốn băng thông cho thủ tục bắt tay ba bước (3-way handshake) hay cơ chế xác nhận gói ACK/NACK của TCP, đạt độ trễ truyền dẫn cực thấp ($\tau < 3\text{ ms}$) và giảm thiểu tối đa năng lượng tiêu thụ trên pin của Node đeo.
-3. **Bước 3: Xử lý Tín hiệu Số & Thẩm định Biến cố tại Trạm Biên (Edge DSP & Analytics):**
-   - **Bộ lọc IIR Notch 50Hz (Band-stop Filter):** Xử lý luồng mẫu ECG thô để loại bỏ hoàn toàn sóng nhiễu cảm ứng điện từ từ lưới điện dân dụng $50\text{ Hz}$ mà các mạch lọc phần cứng thụ động chưa triệt tiêu hết:
+2. **Step 2: Low-Latency Local Wireless Transport:**
+   - The 60-byte (or extended 62-byte) binary frame is transmitted directly via a **UDP Datagram Socket** on port 4210 to the Gateway's IP address.
+   - By avoiding TCP's 3-way handshake and ACK/NACK retransmission overhead, this achieves ultra-low transport latency ($\tau < 3\text{ ms}$) and minimizes battery consumption on the wearable node.
+3. **Step 3: Edge Digital Signal Processing & Event Verification (Edge DSP & Analytics):**
+   - **50Hz IIR Notch Filter (Band-stop Filter):** Processes raw ECG samples to eliminate $50\text{ Hz}$ mains powerline electromagnetic interference not fully attenuated by passive hardware filters:
      $$y[n] = b_0 x[n] + b_1 x[n-1] + b_2 x[n-2] - a_1 y[n-1] - a_2 y[n-2]$$
-   - **Thuật toán Pan-Tompkins:** Tính đạo hàm bậc một để làm nổi bật sườn dốc sóng R, bình phương tín hiệu để loại bỏ giá trị âm và khuếch đại đỉnh cao tần, tiếp đến áp dụng tích phân cửa sổ trượt (Moving Window Integration) để phát hiện phức hợp QRS và tính chu kỳ khoảng cách R-R ($t_{RR}$), suy ra nhịp tim:
+   - **Pan-Tompkins Algorithm:** Applies a first-order derivative to emphasize R-wave slopes, squares the signal to eliminate negative values and amplify high-frequency peaks, and applies Moving Window Integration to detect QRS complexes and measure the R-R interval ($t_{RR}$), yielding heart rate:
      $$\text{BPM} = \frac{60000}{t_{RR} \text{ (ms)}}$$
-   - **Thẩm định Biến cố Ngã 2 Giai đoạn:** Thẩm định va đập kết hợp theo dõi trạng thái bất động trong $2.5\text{ giây}$ kế tiếp nhằm loại bỏ triệt để các cảnh báo giả do vận động mạnh.
-4. **Bước 4: Mã hóa Tầng Giao vận & Đẩy lên Đám mây (Secure Cloud Ingestion):**
-   - Gateway định dạng gói tin thành chuỗi JSON và truyền phát qua kênh **MQTT over WebSocket Secure (WSS)** cổng 443 thông qua đường hầm Cloudflare Zero Trust.
-   - Toàn bộ lưu lượng được bảo vệ bởi giao thức **TLS 1.3** và xác thực chuỗi chứng chỉ gốc **Let's Encrypt (ISRG Root X1)**.
-5. **Bước 5: Trực quan hóa Lâm sàng & Phản hồi Khẩn cấp Đa kênh (Multi-Channel Clinical Action):**
-   - **Giao diện Giám sát Web PWA:** Người thân và người chăm sóc tiếp nhận luồng dữ liệu thời gian thực qua giao thức WSS nhị phân, theo dõi đồ thị sóng ECG trực quan hiển thị trên thẻ HTML5 Canvas ở tốc độ $60\text{ FPS}$.
-   - **Kênh Phản hồi Khẩn cấp (Emergency Webhooks):** Khi cờ ngã hoặc loạn nhịp được xác thực, Gateway lập tức gọi đồng thời HTTPS REST API gửi cảnh báo khẩn tới **Telegram Bot** và **Zalo Official Account API**.
+   - **Two-Stage Fall Verification:** Combines impact shock detection with a $2.5\text{-second}$ post-fall immobility check to eliminate false alarms from vigorous daily movements.
+4. **Step 4: Transport Encryption & Secure Cloud Ingestion:**
+   - The Gateway serializes telemetry into JSON and publishes it over **MQTT over WebSocket Secure (WSS)** on port 443 through a Cloudflare Zero Trust Tunnel.
+   - All traffic is encrypted with **TLS 1.3** and authenticated against the **Let's Encrypt (ISRG Root X1)** root certificate chain.
+5. **Step 5: Clinical Visualization & Multi-Channel Emergency Response:**
+   - **Web PWA Monitoring Interface:** Caregivers receive real-time streams over binary WSS and inspect the ECG waveform rendered on an HTML5 Canvas at $60\text{ FPS}$.
+   - **Emergency Webhooks:** When a fall or critical arrhythmia is verified, the Gateway immediately invokes HTTPS REST APIs to dispatch emergency alerts to **Telegram Bot** and **Zalo Official Account API**.
 
 ---
 
-## 4. CÁC MÔ HÌNH TRUYỀN DỮ LIỆU TRONG HỆ THỐNG IOT
+## 4. DATA COMMUNICATION MODELS IN THE IoT SYSTEM
 
-Kiến trúc truyền thông của hệ thống kết hợp đồng thời **5 mô hình truyền thông tiêu chuẩn trong công nghệ IoT**:
+The communication architecture simultaneously integrates **5 standard IoT communication models**:
 
 ```mermaid
 flowchart TD
-    subgraph M1 ["1. Mô hình Đẩy (Push Model)"]
-        P1["Node C3"] -->|"Đẩy định kỳ 100ms (UDP)"| P2["Gateway ESP32"]
-        P2 -->|"Đẩy định kỳ 200ms (MQTT Pub)"| P3["EMQX Cloud Broker"]
-        P3 -->|"Đẩy luồng trực tiếp (WSS)"| P4["Web Dashboard"]
+    subgraph M1 ["1. Push Model"]
+        P1["Node C3"] -->|"Periodic Push 100ms (UDP)"| P2["Gateway ESP32"]
+        P2 -->|"Periodic Push 200ms (MQTT Pub)"| P3["EMQX Cloud Broker"]
+        P3 -->|"Live Stream Push (WSS)"| P4["Web Dashboard"]
     end
 
-    subgraph M2 ["2. Mô hình Xuất bản / Đăng ký (Publish / Subscribe)"]
-        S1["Gateway (Publisher)"] -->|"Publish: biomed/patient/data"| S2["MQTT Broker\n(Trung tâm điều phối)"]
+    subgraph M2 ["2. Publish / Subscribe Model"]
+        S1["Gateway (Publisher)"] -->|"Publish: biomed/patient/data"| S2["MQTT Broker\n(Message Dispatcher)"]
         S2 -->|"Deliver"| S3["Web Client (Subscriber)"]
         S2 -->|"Deliver"| S4["MATLAB Processor (Subscriber)"]
         S2 -->|"Deliver"| S5["Python Analytics (Subscriber)"]
     end
 
-    subgraph M3 ["3. Mô hình Yêu cầu - Đáp ứng (Request / Response)"]
-        R1["Trình duyệt Client"] -->|"HTTPS GET index.html, app.js"| R2["Web Host Server"]
-        R2 -->|"200 OK (Tài nguyên giao diện)"| R1
+    subgraph M3 ["3. Request / Response Model"]
+        R1["Client Browser"] -->|"HTTPS GET index.html, app.js"| R2["Web Host Server"]
+        R2 -->|"200 OK (UI Assets)"| R1
         R3["Gateway ESP32"] -->|"HTTPS POST sendMessage"| R4["Telegram / Zalo Cloud API"]
     end
 ```
 
-### Bảng Phân tích & So sánh 5 Mô hình Truyền thông Được Ứng dụng:
+### Comparative Analysis of the 5 Applied Communication Models:
 
-| Mô hình Truyền thông | Vị trí Thực thi trong Hệ thống | Cơ chế Hoạt động Kỹ thuật | Ưu điểm & Vai trò Thiết kế |
+| Communication Model | Execution Scope in System | Technical Mechanism | Design Advantages & Role |
 | :--- | :--- | :--- | :--- |
-| **1. Push (Đẩy dữ liệu)** | - Node C3 $\rightarrow$ Gateway (UDP)<br>- Gateway $\rightarrow$ Cloud (MQTT Pub)<br>- Cloud $\rightarrow$ Web (WebSocket) | Thiết bị phát chủ động đẩy gói dữ liệu ngay khi vừa tích lũy đủ khung lấy mẫu mà không cần tín hiệu thăm dò (polling) từ phía thu. | Triệt tiêu hoàn toàn độ trễ trễ thăm dò (Polling Latency), đạt tốc độ cập nhật thời gian thực cao ($< 10\text{ ms}$). |
-| **2. Publish / Subscribe (Pub/Sub)** | - Gateway $\leftrightarrow$ EMQX Broker $\leftrightarrow$ Web PWA / MATLAB / Python | Bên phát (Publisher) và các bên nhận (Subscribers) hoàn toàn độc lập logic, chỉ liên kết qua chủ đề tin nhắn (`biomed/patient/data`, `biomed/patient/alert`). | Khả năng mở rộng quy mô (Scalability): Nhiều người thân và người chăm sóc có thể đồng thời theo dõi dữ liệu mà không làm tăng tải tính toán trên Gateway. |
-| **3. Request / Response (Hỏi - Đáp)** | - Trình duyệt tải ứng dụng Web<br>- Gateway gọi API Telegram / Zalo | Bên gửi khởi tạo phiên yêu cầu (Request), phía máy chủ xử lý logic và trả về mã trạng thái cùng nội dung phản hồi (Response 200 OK). | Đảm bảo tính tương thích chuẩn hóa với các nền tảng Webhook và dịch vụ mạng xã hội toàn cầu. |
-| **4. Client - Server (Khách - Chủ)** | - Trình duyệt $\leftrightarrow$ Web Server tĩnh<br>- ESP32 $\leftrightarrow$ NTP Time Servers | Thiết bị khách chủ động kết nối tới máy chủ trung tâm định danh bằng FQDN cố định để yêu cầu dịch vụ hoặc đồng bộ thời gian. | Quản lý tài nguyên tập trung, bảo đảm tính xác thực danh tính và đồng bộ cấu hình hệ thống. |
-| **5. Peer-to-Peer / Point-to-Point (Điểm - Điểm)** | - Node C3 $\leftrightarrow$ Gateway (Kênh SoftAP nội bộ) | Node C3 kết nối trực tiếp vào trạm phát sóng Wi-Fi SoftAP của Gateway (`192.168.4.1`) mà không qua router trung gian hay Internet. | Đảm bảo hệ thống duy trì hoạt động cảnh báo tại chỗ hoàn toàn độc lập ngay cả khi mạng viễn thông gia đình bị tê liệt. |
+| **1. Push Model** | - Node C3 $\rightarrow$ Gateway (UDP)<br>- Gateway $\rightarrow$ Cloud (MQTT Pub)<br>- Cloud $\rightarrow$ Web (WebSocket) | The sender proactively pushes data frames as soon as the sampling buffer is full, without waiting for a receiver poll. | Eliminates polling latency, achieving high-frequency real-time updates ($< 10\text{ ms}$). |
+| **2. Publish / Subscribe (Pub/Sub)** | - Gateway $\leftrightarrow$ EMQX Broker $\leftrightarrow$ Web PWA / MATLAB / Python | Publishers and Subscribers are decoupled in logic and linked solely through message topics (`biomed/patient/data`, `biomed/patient/alert`). | High scalability: Multiple family members and caregivers can monitor concurrently without increasing load on the Gateway. |
+| **3. Request / Response** | - Browser loading the Web App<br>- Gateway calling Telegram / Zalo APIs | The client initiates a Request; the server processes the logic and returns a status code and payload (Response 200 OK). | Ensures standard compatibility with global Webhook platforms and messaging APIs. |
+| **4. Client - Server** | - Browser $\leftrightarrow$ Static Web Server<br>- ESP32 $\leftrightarrow$ NTP Time Servers | Clients actively connect to a central server identified by a fixed FQDN to request resources or time synchronization. | Centralized resource management, identity verification, and system configuration synchronization. |
+| **5. Peer-to-Peer / Point-to-Point** | - Node C3 $\leftrightarrow$ Gateway (Internal SoftAP channel) | Node C3 connects directly to the Gateway's Wi-Fi SoftAP (`192.168.4.1`) without an intermediate router or Internet access. | Guarantees fully autonomous local alarming even if the home Internet connection fails. |
 
 ---
 
-## 5. KIẾN TRÚC GIAO THỨC TRUYỀN THÔNG & CƠ CHẾ BẢO MẬT SSL/TLS LET'S ENCRYPT
+## 5. COMMUNICATION PROTOCOL ARCHITECTURE & LET'S ENCRYPT SSL/TLS SECURITY MECHANISM
 
-### 5.1. Ma trận Ngăn xếp Giao thức Truyền thông (Protocol Stack Matrix)
+### 5.1. Protocol Stack Matrix
 
-| Phân tầng Giao thức | Giao thức Ứng dụng | Cổng Mạng / Băng tần | Định dạng Dữ liệu | Mục đích Triển khai |
+| Protocol Layer | Application / Transport Protocol | Network Port / Bus | Data Format | Deployment Purpose |
 | :--- | :--- | :--- | :--- | :--- |
-| **Giao diện Ngoại vi** | I2C, 1-Wire, UART | Bus vi mạch trên bo | Nhị phân / Thanh ghi số | Giao tiếp phần cứng cảm biến MPU-6050, OLED, DS18B20 và cổng Serial MATLAB. |
-| **Tầng Vận chuyển** | **UDP (Datagram Socket)** | Cổng 4210 | Cấu trúc nhị phân 62 bytes (+CRC16) | Truyền luồng mẫu sinh hiệu thô tốc độ cao giữa Node C3 và Gateway. |
-| **Tầng Vận chuyển** | **TCP (Stream Socket)** | Cổng 443 | Byte stream | Đảm bảo tính toàn vẹn của kết nối WSS từ Gateway lên Cloud Broker. |
-| **Tầng Bảo mật** | **TLS 1.3 / mbedTLS** | Cổng 443 | Mã hóa khóa công khai & đối xứng | Bảo vệ an toàn dữ liệu y tế, chứng thực danh tính máy chủ qua chứng chỉ Let's Encrypt. |
-| **Tầng Ứng dụng** | **MQTT v3.1.1 over WSS** | URI: `/mqtt` | Chuỗi JSON định dạng chuẩn | Đóng gói sinh hiệu y tế (ECG, HR, Temp, SMV) và điều khiển Gateway từ xa. |
-| **Tầng Ứng dụng** | **HTTPS RESTful API** | Cổng 443 | JSON Payload | Kích hoạt Webhook cảnh báo khẩn cấp tới Telegram Bot API và Zalo Bot API. |
-| **Tầng Ứng dụng** | **SNTP (Simple NTP)** | Cổng UDP 123 | Gói tin thời gian NTP 48 bytes | Đồng bộ thời gian thực chuẩn nguyên tử phục vụ kiểm tra thời hạn chứng chỉ X.509. |
+| **Peripheral Interface** | I2C, 1-Wire, UART | On-board hardware buses | Binary / Digital registers | Interfaces with MPU-6050, OLED, DS18B20, and MATLAB Serial port. |
+| **Transport Layer** | **UDP (Datagram Socket)** | Port 4210 | 62-byte binary struct (+CRC16) | High-speed raw vital sign streaming between Node C3 and Gateway. |
+| **Transport Layer** | **TCP (Stream Socket)** | Port 443 | Byte stream | Ensures reliable delivery for the WSS connection from Gateway to Cloud Broker. |
+| **Security Layer** | **TLS 1.3 / mbedTLS** | Port 443 | Asymmetric & symmetric encryption | Protects medical telemetry and authenticates server identity via Let's Encrypt certificates. |
+| **Application Layer** | **MQTT v3.1.1 over WSS** | URI: `/mqtt` | Standardized JSON string | Publishes medical vitals (ECG, HR, Temp, SMV) and delivers remote Gateway commands. |
+| **Application Layer** | **HTTPS RESTful API** | Port 443 | JSON Payload | Triggers emergency alert webhooks to Telegram Bot API and Zalo Bot API. |
+| **Application Layer** | **SNTP (Simple NTP)** | UDP Port 123 | 48-byte NTP time packet | Synchronizes atomic real-time clock for X.509 certificate validity checks. |
 
 ---
 
-### 5.2. Phân tích Kỹ thuật Chuyên sâu: Cơ chế Chứng chỉ Gốc Let's Encrypt (ISRG Root X1 / X2) & Xác thực TLS 1.3
+### 5.2. Deep Dive: Let's Encrypt Root Certificates (ISRG Root X1 / X2) & TLS 1.3 Verification
 
-Trong các hệ sinh thái IoT y tế (IoMT), dữ liệu nhịp tim và biến cố bệnh nhân thuộc danh mục dữ liệu y tế nhạy cảm (tuân thủ các chuẩn mực an toàn thông tin HIPAA / GDPR). Dự án triển khai giải pháp bảo mật cấp cao bằng việc tích hợp trực tiếp chuỗi chứng chỉ số **Let's Encrypt Root CA** vào bộ nhớ flash của Gateway và thực thi giao thức bắt tay an toàn **TLS 1.3** thông qua thư viện mật mã học **mbedTLS**.
+In Internet of Medical Things (IoMT) ecosystems, heart rate telemetry and patient event logs constitute sensitive medical data (subject to HIPAA / GDPR security standards). This project implements strong transport security by embedding the **Let's Encrypt Root CA** chain directly into the Gateway's flash memory and executing a **TLS 1.3** handshake via the **mbedTLS** cryptographic library.
 
 ```
 +------------------------------------------------------------------------+
-|               CHUỖI ỦY THÁC SỐ (CHAIN OF TRUST - X.509 PKI)            |
+|                DIGITAL CHAIN OF TRUST (X.509 PKI)                      |
 +------------------------------------------------------------------------+
 |                                                                        |
-|   [ISRG Root X1 (RSA 4096)]      hoặc    [ISRG Root X2 (ECDSA P-384)]  |
-|   (Root CA - Nhúng trực tiếp trong firmware Gateway qua ISRG_ROOT_CA)  |
+|   [ISRG Root X1 (RSA 4096)]       or     [ISRG Root X2 (ECDSA P-384)]  |
+|   (Root CA - Embedded directly in Gateway firmware via ISRG_ROOT_CA)   |
 |                                |                                       |
 |                                v                                       |
 |                [Let's Encrypt R3 / R10 / R11 / E1]                     |
-|                (Intermediate CA - Cơ quan cấp phát trung gian)         |
+|                (Intermediate CA - Issuing Authority)                   |
 |                                |                                       |
 |                                v                                       |
 |                     [mqtt.tsbyin.io.vn]                                |
-|   (End-Entity / Leaf Certificate - Chứng chỉ tên miền máy chủ)         |
-|   - Cấp phát với SAN: mqtt.tsbyin.io.vn                                |
-|   - Mã hóa: TLS 1.3 (Cipher: TLS_AES_256_GCM_SHA384)                   |
+|   (End-Entity / Leaf Certificate - Server Domain Certificate)          |
+|   - Issued with SAN: mqtt.tsbyin.io.vn                                 |
+|   - Encryption: TLS 1.3 (Cipher: TLS_AES_256_GCM_SHA384)               |
 |                                                                        |
 +------------------------------------------------------------------------+
 ```
 
-#### A. Cấu trúc Cặp Chứng chỉ Gốc ISRG Root X1 & X2 trong Firmware
-Mã nguồn Gateway ([ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino#L85-L146)) lưu trữ cặp chứng chỉ gốc định dạng PEM trực tiếp trong bộ nhớ Flash ROM:
+#### A. ISRG Root X1 & X2 Certificate Pair in Firmware
+The Gateway firmware ([ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino#L85-L146)) stores the PEM-encoded root certificate pair directly in Flash ROM:
 1. **ISRG Root X1:**
-   - **Tổ chức phát hành:** Internet Security Research Group (ISRG).
-   - **Thuật toán Khóa công khai:** RSA 4096-bit, thuật toán băm chữ ký SHA-256.
-   - **Mục đích:** Đảm bảo khả năng tương thích toàn cầu với mọi phiên bản thư viện mã hóa và hệ điều hành máy chủ.
+   - **Issuer:** Internet Security Research Group (ISRG).
+   - **Public Key Algorithm:** RSA 4096-bit with SHA-256 signature hashing.
+   - **Purpose:** Guarantees universal compatibility across cryptographic libraries and server platforms.
 2. **ISRG Root X2:**
-   - **Thuật toán Khóa công khai:** Đường cong Elliptic ECDSA (chuẩn NIST P-384).
-   - **Mục đích:** Tối ưu hóa kích thước chữ ký số và giảm thời gian giải mã phần cứng trên vi điều khiển nhúng.
+   - **Public Key Algorithm:** Elliptic Curve ECDSA (NIST P-384).
+   - **Purpose:** Minimizes signature footprint and reduces hardware verification overhead on embedded microcontrollers.
 
-#### B. Cơ chế Xác thực Chuỗi Chứng chỉ (Chain Verification) trên ESP-IDF mbedTLS
-Khi Gateway khởi tạo kết nối WSS tới URI `wss://mqtt.tsbyin.io.vn/mqtt`:
-1. Hàm `initAndStartMQTT()` cấu hình cấu trúc `esp_mqtt_client_config_t`:
+#### B. Certificate Chain Verification on ESP-IDF mbedTLS
+When the Gateway initiates a WSS connection to `wss://mqtt.tsbyin.io.vn/mqtt`:
+1. `initAndStartMQTT()` configures the `esp_mqtt_client_config_t` struct:
    ```cpp
    mqtt_cfg.broker.address.uri = "wss://mqtt.tsbyin.io.vn/mqtt";
    mqtt_cfg.broker.verification.certificate = ISRG_ROOT_CA;
    mqtt_cfg.broker.verification.common_name = "mqtt.tsbyin.io.vn";
    mqtt_cfg.broker.verification.skip_cert_common_name_check = false;
    ```
-2. Phía máy chủ Cloudflare Edge gửi chuỗi chứng chỉ bao gồm chứng chỉ của `mqtt.tsbyin.io.vn` và chứng chỉ trung gian `R3/R10`.
-3. Thư viện **mbedTLS** trên nhân Core 0 của ESP32 thực thi quy trình thẩm định ngược:
-   - Sử dụng Public Key của Root CA `ISRG Root X1` trong Flash để giải mã và xác thực chữ ký của Intermediate CA `R3`.
-   - Sử dụng Public Key của Intermediate CA `R3` để xác thực chữ ký của End-Entity Certificate `mqtt.tsbyin.io.vn`.
-   - Đối chiếu tên miền trong chứng chỉ máy chủ với trường Common Name (CN) và Subject Alternative Name (SAN) đảm bảo khớp chính xác với `mqtt.tsbyin.io.vn`.
-   - Ngăn chặn triệt để các cuộc tấn công giả mạo DNS (DNS Spoofing) hoặc tấn công người đứng giữa (Man-in-the-Middle - MitM).
+2. Cloudflare Edge presents the certificate chain containing the `mqtt.tsbyin.io.vn` leaf certificate and the `R3/R10` intermediate certificate.
+3. **mbedTLS** running on ESP32 Core 0 performs reverse chain verification:
+   - Uses the `ISRG Root X1` Public Key in Flash to verify the signature of Intermediate CA `R3`.
+   - Uses the Intermediate CA `R3` Public Key to verify the signature of End-Entity Certificate `mqtt.tsbyin.io.vn`.
+   - Matches the server hostname against the certificate's Common Name (CN) and Subject Alternative Name (SAN) to confirm an exact match with `mqtt.tsbyin.io.vn`.
+   - Prevents DNS Spoofing and Man-in-the-Middle (MitM) attacks.
 
 ---
 
-### 5.3. Vai trò Sống còn của Đồng bộ Thời gian thực (SNTP) đối với Hiệu lực Chứng chỉ X.509
+### 5.3. Critical Role of Real-Time Clock Synchronization (SNTP) for X.509 Certificate Validity
 
-Một trong những nguyên nhân phổ biến nhất khiến các thiết bị nhúng IoT thất bại khi kết nối SSL/TLS là **lỗi sai lệch thời gian hệ thống (System Time Skew)**:
+One of the most common reasons embedded IoT devices fail SSL/TLS handshakes is **System Time Skew**:
 
-#### A. Bản chất Kỹ thuật của Lỗi Thẩm định Chứng chỉ X.509
-Mọi chứng chỉ số X.509 đều bắt buộc chứa hai trường xác định cửa sổ hiệu lực:
-- **`notBefore`:** Thời điểm chứng chỉ bắt đầu có hiệu lực (ví dụ: `2026-08-21 00:00:00 UTC`).
-- **`notAfter`:** Thời điểm chứng chỉ hết hạn (ví dụ: `2026-11-19 23:59:59 UTC`).
+#### A. Root Cause of X.509 Certificate Verification Failure
+Every X.509 digital certificate mandates two validity window fields:
+- **`notBefore`:** Start of certificate validity (e.g., `2026-08-21 00:00:00 UTC`).
+- **`notAfter`:** Expiration of certificate validity (e.g., `2026-11-19 23:59:59 UTC`).
 
-Vi điều khiển ESP32 **không được trang bị khối RTC phần cứng có pin nuôi nguồn độc lập (No Battery-backed RTC)**. Do đó, sau mỗi chu kỳ mất điện hoặc khởi động lại (Hardware Reset), bộ đếm xung nhịp thời gian của hệ điều hành thời gian thực (FreeRTOS) sẽ bị reset về mốc thời gian **Unix Epoch 0 (00:00:00 UTC ngày 01/01/1970)**.
+The ESP32 microcontroller **lacks a battery-backed hardware RTC**. Consequently, after every power cycle or hardware reset, the FreeRTOS system clock resets to **Unix Epoch 0 (00:00:00 UTC on 1970-01-01)**.
 
-Nếu Gateway thực thi bắt tay TLS 1.3 khi đồng hồ hệ thống đang ở năm 1970:
-- Hàm kiểm tra thời gian `mbedtls_x509_crt_verify()` sẽ so sánh thời gian hệ thống ($1970$) với trường `notBefore` của chứng chỉ máy chủ ($2026$).
-- Vì thời điểm hiện tại của máy khách nằm TRƯỚC ngày phát hành chứng chỉ, thư viện mbedTLS lập tức từ chối chứng chỉ với cờ lỗi nghiêm trọng:
-  $$\text{MBEDTLS\_X509\_BADCERT\_FUTURE} \quad \text{hoặc} \quad \text{MBEDTLS\_X509\_BADCERT\_EXPIRED}$$
-- Mã lỗi trả về: `MBEDTLS_ERR_X509_CERT_VERIFY_FAILED (-0x2700)`. Quá trình bắt tay bị hủy bỏ ngay lập tức, ngắt kết nối Cloud Broker.
+If the Gateway attempts a TLS 1.3 handshake while the system clock is still at 1970:
+- `mbedtls_x509_crt_verify()` compares the system clock ($1970$) against the server certificate's `notBefore` ($2026$).
+- Because the client's current time precedes the certificate issuance date, mbedTLS immediately rejects the certificate with a fatal error flag:
+  $$\text{MBEDTLS\_X509\_BADCERT\_FUTURE} \quad \text{or} \quad \text{MBEDTLS\_X509\_BADCERT\_EXPIRED}$$
+- Returned error code: `MBEDTLS_ERR_X509_CERT_VERIFY_FAILED (-0x2700)`. The handshake aborts immediately, dropping the Cloud Broker connection.
 
-#### B. Giải pháp Khắc phục Toàn diện trong Firmware Gateway ([ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino#L953-L968))
-Hệ thống giải quyết bài toán này bằng cơ chế 3 lớp bảo vệ:
-1. **Thiết lập Thời gian Dự phòng Tức thời (Fallback Epoch Pre-seeding):**
-   Ngay khi vừa kết nối Wi-Fi thành công, trước khi máy chủ NTP phản hồi, Gateway chủ động gán mốc thời gian hợp lệ tối thiểu nằm chính xác trong cửa sổ hiệu lực của chứng chỉ:
+#### B. Three-Layer Mitigation in Gateway Firmware ([ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino#L953-L968))
+The system resolves this issue with a 3-layer defense mechanism:
+1. **Fallback Epoch Pre-seeding:**
+   Immediately upon Wi-Fi connection—before NTP responds—the Gateway pre-seeds a minimum valid timestamp inside the certificate's validity window:
    ```cpp
-   // Cài đặt mốc thời gian hệ thống chuẩn xác (Tháng 10/2026 ~ Epoch 1791558000)
+   // Seed baseline system time (October 2026 ~ Epoch 1791558000)
    struct timeval tv = { .tv_sec = 1791558000 };
    settimeofday(&tv, NULL);
    ```
-2. **Kích hoạt Đồng bộ Thời gian Chuẩn qua Giao thức SNTP:**
-   Truy vấn đồng thời hai cụm máy chủ thời gian nguyên tử quốc tế qua cổng UDP 123:
+2. **SNTP Time Synchronization:**
+   Queries two global atomic NTP server pools simultaneously over UDP port 123:
    ```cpp
    configTime(7 * 3600, 0, "pool.ntp.org", "time.google.com");
    ```
-3. **Cơ chế Chốt Chặn Bắt tay (Time Sync Barrier):**
-   Gateway sử dụng vòng lặp kiểm tra có giới hạn thời gian (Timeout loop) để xác nhận biến thời gian `now` đã vượt qua ngưỡng an toàn trước khi cho phép hàm `initAndStartMQTT()` gọi lệnh `esp_mqtt_client_start()`:
+3. **Time Sync Barrier:**
+   The Gateway runs a bounded timeout loop to confirm `now` has crossed the safe epoch threshold before allowing `initAndStartMQTT()` to invoke `esp_mqtt_client_start()`:
    ```cpp
    time_t now = time(nullptr);
    int ntpWait = 0;
@@ -369,14 +368,14 @@ Hệ thống giải quyết bài toán này bằng cơ chế 3 lớp bảo vệ:
 
 ---
 
-### 5.4. Kiến trúc Cloudflare Zero Trust Tunnel & Biên Mạng (Edge Termination)
+### 5.4. Cloudflare Zero Trust Tunnel & Edge Termination Architecture
 
-Hệ thống triển khai mô hình kiến trúc mạng hiện đại **Không mở cổng modem (No Port Forwarding / Zero Trust Architecture)**:
+The system adopts a modern **No Port Forwarding / Zero Trust Architecture**:
 
 ```
 +------------------+               +---------------------------+               +------------------+
 |  ESP32 Gateway   |  WSS (TLS1.3) |   Cloudflare Global Edge  |  Multiplexed  |  Ubuntu Server   |
-|  (Trạm tại nhà)  |-------------->|   (Edge Termination 443)  |==============>|  (EMQX Broker)   |
+|   (Home Node)    |-------------->|   (Edge Termination 443)  |==============>|  (EMQX Broker)   |
 +------------------+               +---------------------------+    Tunnel     +------------------+
          ▲                                       ▲                  (QUIC)              ▲
          │                                       │                                      │
@@ -384,175 +383,175 @@ Hệ thống triển khai mô hình kiến trúc mạng hiện đại **Không m
    X.509 Handshake                        Edge Certificate                          daemon
 ```
 
-1. **Khái niệm Hoạt động:** Thay vì yêu cầu người dùng phải cấu hình mở cổng NAT (Port Forwarding trên modem mạng gia đình - tiềm ẩn nguy cơ bị quét cổng và tấn công mã độc), máy chủ nội bộ Ubuntu Server chạy dịch vụ daemon `cloudflared`.
-2. **Kết nối Đường hầm Chiều ra (Outbound-only Tunnel):** Dịch vụ `cloudflared` chủ động thiết lập một đường hầm đa kênh (Multiplexed tunnel qua QUIC/HTTP2) chiều ra từ bên trong mạng nội bộ hướng tới các máy chủ biên toàn cầu của Cloudflare.
-3. **Giải mã & Chấm dứt TLS tại Biên (Edge SSL Termination):**
-   - Khi Gateway kết nối tới `mqtt.tsbyin.io.vn:443`, kết nối TLS được giải mã tại máy chủ biên gần nhất của Cloudflare bằng chứng chỉ số hợp lệ của Let's Encrypt / Google Trust Services.
-   - Lưu lượng sau đó được mã hóa chuyển tiếp an toàn qua đường hầm `cloudflared` về cổng dịch vụ EMQX Broker nội bộ (`8083` cho WebSocket hoặc `1883` cho MQTT TCP).
-4. **Lợi ích An ninh Y tế:**
-   - Hoàn toàn che giấu địa chỉ IP gốc của máy chủ điều hành y tế.
-   - Loại bỏ nguy cơ tấn công từ chối dịch vụ phân tán (DDoS), tấn công thâm nhập mạng LAN và các kỹ thuật can thiệp gói tin y tế.
+1. **Operating Concept:** Instead of requiring users to configure NAT Port Forwarding on a home router (which exposes ports to scanning and malware), the internal Ubuntu Server runs the `cloudflared` daemon.
+2. **Outbound-Only Tunnel:** `cloudflared` proactively establishes an outbound multiplexed tunnel (over QUIC/HTTP2) from inside the local network to Cloudflare's global edge nodes.
+3. **Edge SSL Termination:**
+   - When the Gateway connects to `mqtt.tsbyin.io.vn:443`, TLS is terminated at the nearest Cloudflare edge node using a valid Let's Encrypt / Google Trust Services edge certificate.
+   - Traffic is then encrypted and forwarded over the `cloudflared` tunnel to the internal EMQX Broker service ports (`8083` for WebSocket or `1883` for MQTT TCP).
+4. **Medical Security Benefits:**
+   - Completely masks the origin IP address of the medical telemetry server.
+   - Eliminates Distributed Denial-of-Service (DDoS) exposure, LAN intrusion vectors, and packet-injection attacks.
 
 ---
 
-## 6. MÔ HÌNH KIẾN TRÚC PHÂN TẦNG CHỨC NĂNG IOT (FUNCTIONAL LAYERS)
+## 6. IoT FUNCTIONAL LAYERED ARCHITECTURE
 
-Theo tiêu chuẩn thiết kế hệ thống IoT công nghiệp, kiến trúc toàn hệ thống được phân rã thành **4 tầng chức năng chuyên biệt**:
+Following industrial IoT design standards, the system architecture is decomposed into **4 specialized functional layers**:
 
 ```mermaid
 flowchart TD
-    subgraph L4 ["TẦNG 4: ỨNG DỤNG & NGHIỆP VỤ (Application Layer)"]
+    subgraph L4 ["LAYER 4: APPLICATION & BUSINESS LOGIC"]
         A1["Web Dashboard PWA (HTML5 Canvas 60 FPS)"]
-        A2["Hệ thống Cảnh báo Khẩn cấp: Telegram Bot & Zalo API"]
-        A3["Nền tảng Phân tích Thuật toán Chuyên sâu: MATLAB Suite"]
+        A2["Emergency Alerting: Telegram Bot & Zalo API"]
+        A3["Advanced Signal Analytics: MATLAB Suite"]
     end
 
-    subgraph L3 ["TẦNG 3: TRUNG GIAN & TÍNH TOÁN BIÊN (Middleware & Edge Layer)"]
-        M1["Edge Computing Gateway: Bộ lọc IIR Notch 50Hz, Pan-Tompkins QRS"]
-        M2["Thuật toán Thẩm định Té ngã 2 Giai đoạn (Impact & Post-Fall)"]
-        M3["Hạ tầng Điều phối Thông điệp: EMQX MQTT Broker (Ubuntu Server)"]
-        M4["Cơ cấu Ngoại vi: Còi hú Buzzer (GPIO 23) & OLED SH1106 I2C"]
+    subgraph L3 ["LAYER 3: MIDDLEWARE & EDGE COMPUTING"]
+        M1["Edge Computing Gateway: 50Hz IIR Notch Filter, Pan-Tompkins QRS"]
+        M2["Two-Stage Fall Verification Algorithm (Impact & Post-Fall)"]
+        M3["Message Broker Infrastructure: EMQX MQTT Broker (Ubuntu Server)"]
+        M4["Local Actuators: Active Buzzer (GPIO 23) & SH1106 I2C OLED"]
     end
 
-    subgraph L2 ["TẦNG 2: MẠNG & TRUYỀN DẪN (Network & Transport Layer)"]
-        N1["Mạng Nội bộ Không dây: Wi-Fi SoftAP (BIOMED_GW 192.168.4.1)"]
-        N2["Mạng Vô tuyến Cục bộ: Wi-Fi Router Gia đình (Multi-WiFi Roaming)"]
-        N3["Giao thức Vận chuyển: UDP Datagram Socket (Port 4210)"]
-        N4["Giao thức Bảo mật Đám mây: MQTT over WSS (TLS 1.3 / Port 443)"]
+    subgraph L2 ["LAYER 2: NETWORK & TRANSPORT"]
+        N1["Local Wireless LAN: Wi-Fi SoftAP (BIOMED_GW 192.168.4.1)"]
+        N2["Home Wireless Network: Wi-Fi Router (Multi-WiFi Roaming)"]
+        N3["Local Transport Protocol: UDP Datagram Socket (Port 4210)"]
+        N4["Secure Cloud Protocol: MQTT over WSS (TLS 1.3 / Port 443)"]
     end
 
-    subgraph L1 ["TẦNG 1: CẢM NHẬN & THU THẬP TÍN HIỆU (Perception & Sensing Layer)"]
-        S1["Cảm biến Điện tim AD8232 (Biopotential Analog Front-End)"]
-        S2["Cảm biến Đo Quán tính MPU-6050 (6-DOF Accel / Gyroscope)"]
-        S3["Cảm biến Thân nhiệt Kỹ thuật số DS18B20 (1-Wire Bus)"]
-        S4["Vi điều khiển Thu thập Biên ESP32-C3 SuperMini (RISC-V 80MHz)"]
+    subgraph L1 ["LAYER 1: PERCEPTION & SENSING"]
+        S1["ECG Sensor AD8232 (Biopotential Analog Front-End)"]
+        S2["Inertial Sensor MPU-6050 (6-DOF Accel / Gyroscope)"]
+        S3["Digital Body Temperature Sensor DS18B20 (1-Wire Bus)"]
+        S4["Edge Acquisition MCU ESP32-C3 SuperMini (RISC-V 80MHz)"]
     end
 
-    L1 -->|"Truyền dữ liệu thô (UDP 62 bytes / 100ms kèm CRC-16)"| L2
-    L2 -->|"Chuyển tiếp gói tin số hóa"| L3
-    L3 -->|"Phân phối dữ liệu sinh hiệu sạch & Cảnh báo"| L4
+    L1 -->|"Raw Telemetry (UDP 62 bytes / 100ms with CRC-16)"| L2
+    L2 -->|"Digitized Packet Forwarding"| L3
+    L3 -->|"Filtered Vital Signs & Alerts"| L4
 ```
 
-### Bảng Đặc tả Chức năng Chi tiết theo 4 Tầng:
+### Detailed 4-Layer Functional Specification:
 
-| Tầng Chức năng | Thành phần Phần cứng & Phần mềm | Trách nhiệm Kỹ thuật Cốt lõi |
+| Functional Layer | Hardware & Software Components | Core Technical Responsibilities |
 | :--- | :--- | :--- |
-| **Tầng 1: Cảm nhận & Thu thập** *(Perception Layer)* | - Cảm biến AD8232, MPU-6050, DS18B20<br>- MCU Node đeo ESP32-C3 SuperMini | - Đo đạc trực tiếp các đại lượng vật lý và điện thế sinh học bề mặt da.<br>- Thực hiện biến đổi tương tự - số (ADC 12-bit) và đóng khung nhị phân đồng bộ. |
-| **Tầng 2: Mạng & Truyền dẫn** *(Network Layer)* | - Wi-Fi IEEE 802.11 b/g/n (2.4 GHz)<br>- Giao thức UDP Socket & WSS TCP | - Cung cấp hạ tầng truyền dẫn vô tuyến cự ly ngắn (PAN) và mạng diện rộng (WAN).<br>- Định tuyến các gói tin sinh hiệu với độ trễ thấp và độ tin cậy cao. |
-| **Tầng 3: Trung gian & Xử lý** *(Middleware / Edge Layer)* | - Dual-Core ESP32 Gateway (Core 1 DSP)<br>- Máy chủ EMQX MQTT Broker trên Ubuntu | - Thực thi điện toán biên (Edge Computing): Lọc số IIR Notch 50Hz và thuật toán Pan-Tompkins.<br>- Phân tích động học thẩm định té ngã, quản lý phiên kết nối và kích hoạt còi tại chỗ. |
-| **Tầng 4: Ứng dụng & Nghiệp vụ** *(Application Layer)* | - Web PWA v1.9 (`https://iomt.tsbyin.dev`) tích hợp Clinical Telemetry HUD Strip, Phosphor Sweep Oscilloscope 60 FPS, Mobile Drawer System cách ly Stacking Context và InfluxDB 60s Replay Engine<br>- Telegram & Zalo Emergency Bots<br>- Môi trường tính toán phân tích chuyên sâu MATLAB | - Kết xuất đồ thị sóng điện tim trực quan, dải theo dõi sinh hiệu liên tục (HR Pulse LED, Thân nhiệt, Gia tốc va đập).<br>- Gửi thông báo đẩy khẩn cấp đa kênh tức thời tới người thân và người chăm sóc.<br>- Cung cấp giao diện tua và phát lại dải sóng 60 giây quanh sự cố té ngã với tần số thực $250\text{ Hz}$. |
+| **Layer 1: Perception & Sensing** | - AD8232, MPU-6050, DS18B20 sensors<br>- Wearable ESP32-C3 SuperMini MCU | - Directly measures physical quantities and skin-surface biopotentials.<br>- Performs 12-bit Analog-to-Digital Conversion (ADC) and synchronous binary framing. |
+| **Layer 2: Network & Transport** | - IEEE 802.11 b/g/n Wi-Fi (2.4 GHz)<br>- UDP Socket & WSS TCP protocols | - Provides short-range wireless PAN and wide-area WAN transport.<br>- Routes vital sign packets with low latency and high reliability. |
+| **Layer 3: Middleware & Edge Computing** | - Dual-Core ESP32 Gateway (Core 1 DSP)<br>- EMQX MQTT Broker on Ubuntu | - Executes Edge Computing: 50Hz IIR Notch filtering and Pan-Tompkins QRS detection.<br>- Performs kinematic fall verification, session management, and local buzzer activation. |
+| **Layer 4: Application & Business Logic** | - Web PWA v1.9 (`https://iomt.tsbyin.dev`) featuring Clinical Telemetry HUD Strip, 60 FPS Phosphor Sweep Oscilloscope, Stacking-Context-isolated Mobile Drawer System, and InfluxDB 60s Replay Engine<br>- Telegram & Zalo Emergency Bots<br>- MATLAB analytics suite | - Renders clinical ECG waveforms and continuous vital sign telemetry (HR Pulse LED, Body Temp, Impact SMV).<br>- Dispatches instant multi-channel emergency notifications to family and caregivers.<br>- Provides a 60-second pre/post-fall waveform replay interface at native $250\text{ Hz}$ resolution. |
 
 ---
 
-## 7. MÔ HÌNH TRUYỀN THÔNG 4 LỚP IOT ĐỐI SÁNH VỚI OSI & TCP/IP
+## 7. 4-LAYER IoT COMMUNICATION MODEL MAPPED TO OSI & TCP/IP
 
-Để xác lập vị trí kiến trúc của dự án trong lý thuyết mạng máy tính chuẩn mực, bảng dưới đây đối sánh mô hình truyền thông 4 lớp của hệ thống với **Mô hình Tham chiếu OSI (7 tầng)** và **Mô hình TCP/IP (4 tầng)**:
+To contextualize the system within standard computer networking theory, the table below maps the project's 4-layer IoT communication stack against the **7-Layer OSI Reference Model** and the **4-Layer TCP/IP Model**:
 
 ```
 +-------------------------------+-------------------------------+-----------------------------------------------+
-|     MÔ HÌNH OSI (7 TẦNG)      |    MÔ HÌNH TCP/IP (4 TẦNG)    |        MÔ HÌNH TRUYỀN THÔNG IOT DỰ ÁN         |
+|       OSI MODEL (7 LAYERS)    |     TCP/IP MODEL (4 LAYERS)   |         PROJECT IoT COMMUNICATION MODEL       |
 +-------------------------------+-------------------------------+-----------------------------------------------+
-| 7. Tầng Ứng dụng (App)        |                               |                                               |
-| 6. Tầng Trình diễn (Pres)     | 4. Tầng Ứng dụng (App)        | 4. LỚP ỨNG DỤNG NGHIỆP VỤ (Application)       |
-| 5. Tầng Phiên (Session)       |                               |    - MQTT JSON, HTTPS REST, Web PWA, Chatbots |
+| 7. Application Layer          |                               |                                               |
+| 6. Presentation Layer         | 4. Application Layer          | 4. APPLICATION & BUSINESS LAYER               |
+| 5. Session Layer              |                               |    - MQTT JSON, HTTPS REST, Web PWA, Chatbots |
 +-------------------------------+-------------------------------+-----------------------------------------------+
-|                               |                               | 3. LỚP NỀN TẢNG DỊCH VỤ (Service / Platform)  |
-| 4. Tầng Vận chuyển (Transport)| 3. Tầng Giao vận (Transport)  |    - EMQX Broker, TLS 1.3, Cloudflare Tunnel  |
+|                               |                               | 3. SERVICE & PLATFORM LAYER (Middleware)      |
+| 4. Transport Layer            | 3. Transport Layer            |    - EMQX Broker, TLS 1.3, Cloudflare Tunnel  |
 |                               |                               |    - UDP (C3 -> GW) & TCP/WSS (GW -> Cloud)   |
 +-------------------------------+-------------------------------+-----------------------------------------------+
-| 3. Tầng Mạng (Network)        | 2. Tầng Mạng (Internet)       | 2. LỚP MẠNG & LIÊN LẠC (Network/Connectivity) |
+| 3. Network Layer              | 2. Internet Layer             | 2. NETWORK & CONNECTIVITY LAYER               |
 |                               |                               |    - IPv4 Addressing, Multi-WiFi Roaming      |
 +-------------------------------+-------------------------------+-----------------------------------------------+
-| 2. Tầng Liên kết dữ liệu (DLL)| 1. Tầng Truy cập mạng         | 1. LỚP CẢM BIẾN VẬT LÝ (Physical & Sensor)    |
-| 1. Tầng Vật lý (Physical)     |    (Network Access)           |    - RF 2.4GHz, I2C Fast-mode, 1-Wire, ADC    |
+| 2. Data Link Layer (DLL)      | 1. Network Access Layer       | 1. PHYSICAL & SENSOR LAYER                    |
+| 1. Physical Layer             |                               |    - RF 2.4GHz, I2C Fast-mode, 1-Wire, ADC    |
 +-------------------------------+-------------------------------+-----------------------------------------------+
 ```
 
-### Bảng Phân bổ Công nghệ Chi tiết:
+### Detailed Technology Allocation:
 
-| Lớp Truyền thông IoT | Mô hình Tham chiếu Tương ứng | Chuẩn Công nghệ / Giao thức | Chức năng Kỹ thuật Cụ thể trong Dự án |
+| IoT Communication Layer | Corresponding Reference Layers | Technology Standards / Protocols | Specific Technical Function in Project |
 | :--- | :--- | :--- | :--- |
-| **Lớp 1: Cảm biến & Vật lý** *(Physical & Sensor)* | OSI L1, L2 / TCP-IP L1 | I2C ($400\text{ kHz}$), 1-Wire, ADC 12-bit, RF 2.4GHz | Thu nhận biến thiên điện thế tim, gia tốc cơ học và chuyển đổi thành luồng bit nhị phân. |
-| **Lớp 2: Mạng & Liên lạc** *(Network & Connectivity)* | OSI L3 / TCP-IP L2 | Wi-Fi 802.11 b/g/n, IPv4, Subnet, DHCP | Thiết lập kênh truyền dẫn không dây nội bộ qua mạng SoftAP và định tuyến qua Wi-Fi Router gia đình. |
-| **Lớp 3: Nền tảng Dịch vụ** *(Service / Middleware)* | OSI L4, L5, L6 / TCP-IP L3 | UDP Socket, TCP/WSS, TLS 1.3, EMQX Broker | Đảm bảo tính toàn vẹn dữ liệu, giải quyết bài toán mã hóa đầu cuối và phân phối thông điệp thời gian thực. |
-| **Lớp 4: Ứng dụng Nghiệp vụ** *(Application Layer)* | OSI L7 / TCP-IP L4 | MQTT v3.1.1, HTTPS Webhook, HTML5/JS | Hiển thị sóng ECG lâm sàng, thống kê sinh hiệu, cảnh báo còi hú và kích hoạt thông báo đa kênh. |
+| **Layer 1: Physical & Sensor** | OSI L1, L2 / TCP-IP L1 | I2C ($400\text{ kHz}$), 1-Wire, 12-bit ADC, RF 2.4GHz | Acquires cardiac biopotential variations and mechanical acceleration, converting them into binary bitstreams. |
+| **Layer 2: Network & Connectivity** | OSI L3 / TCP-IP L2 | Wi-Fi 802.11 b/g/n, IPv4, Subnet, DHCP | Establishes local wireless transport via SoftAP and routes through the home Wi-Fi Router. |
+| **Layer 3: Service & Middleware** | OSI L4, L5, L6 / TCP-IP L3 | UDP Socket, TCP/WSS, TLS 1.3, EMQX Broker | Ensures data integrity, end-to-end encryption, and real-time message brokering. |
+| **Layer 4: Application Layer** | OSI L7 / TCP-IP L4 | MQTT v3.1.1, HTTPS Webhook, HTML5/JS | Displays clinical ECG waveforms, vital sign metrics, local buzzer alarms, and multi-channel alerts. |
 
 ---
 
-## 8. CÁC CƠ CHẾ KỸ THUẬT TỐI ƯU HÓA & KHẢ NĂNG CHỊU LỖI HỆ THỐNG
+## 8. OPTIMIZATION MECHANISMS & SYSTEM FAULT TOLERANCE
 
-### 8.1. Điện toán Xử lý tại Biên (Edge Computing) – Độc lập với Hạ tầng Internet
-- **Hạn chế của Kiến trúc IoT Truyền thống:** Việc đẩy toàn bộ luồng dữ liệu sóng tim thô $250\text{ Hz}$ lên máy chủ đám mây để tính toán phụ thuộc hoàn toàn vào đường truyền Internet. Khi xảy ra sự cố đứt cáp quang hoặc nghẽn mạng, chức năng phát hiện loạn nhịp và té ngã sẽ bị vô hiệu hóa hoàn toàn.
-- **Giải pháp của Dự án:** Toàn bộ thuật toán **Lọc số IIR Notch 50Hz**, **Pan-Tompkins phát hiện đỉnh sóng QRS**, **Tính toán nhịp tim BPM** và **Thẩm định té ngã 2 giai đoạn** đều được thực thi trực tiếp trên vi điều khiển Gateway ESP32 tại chỗ. Kể cả khi toàn bộ kết nối Internet bị gián đoạn, còi hú Active Buzzer vẫn kích hoạt tức thời tại phòng bệnh nhân và màn hình OLED vẫn kết xuất đồ thị sóng tim bình thường.
+### 8.1. Edge Computing – Independence from Internet Infrastructure
+- **Limitation of Traditional IoT Architectures:** Streaming raw $250\text{ Hz}$ ECG waveforms to a cloud server for processing creates a hard dependency on Internet availability. Any fiber cut or network congestion completely disables arrhythmia and fall detection.
+- **Project Solution:** The **50Hz IIR Notch Filter**, **Pan-Tompkins QRS detection**, **BPM calculation**, and **Two-Stage Fall Verification** all execute locally on the ESP32 Gateway. Even during a complete Internet outage, the Active Buzzer triggers immediately in the patient's room and the OLED continues rendering the live ECG waveform.
 
-### 8.2. Giải thuật Thẩm định Té ngã 2 Giai đoạn (Two-Stage Fall Verification Algorithm)
-- **Vấn đề Báo động giả (False Alarms):** Các hoạt động sinh hoạt thường ngày của người bệnh (vung tay mạnh, ngồi phịch xuống giường, cúi nhặt vật dụng) đều có thể tạo ra các đỉnh gia tốc đột biến $\ge 2.5g$, dễ dẫn đến cảnh báo sai lệch nếu chỉ dựa vào ngưỡng biên độ gia tốc đơn thuần.
-- **Cơ chế Phân tích Động học 2 Giai đoạn:**
-  1. **Giai đoạn 1 (Va chạm cơ học - Impact Phase):**
-     Khi độ lớn gia tốc tổng hợp $\text{SMV} \ge 2.8g$, hệ thống ghi nhận cờ nghi vấn va đập nhưng **chưa kích hoạt báo động ngay lập tức**.
-  2. **Giai đoạn 2 (Thẩm định Bất động Sau va chạm - Post-fall Inactivity & Posture Phase):**
-     Hệ thống mở một cửa sổ thời gian quan sát kéo dài **$2.5\text{ giây}$**:
-     - Nếu bệnh nhân vẫn tiếp tục cử động (vận tốc góc xoay Gyroscope $\omega \ge 45^\circ/\text{s}$) hoặc góc nghiêng cơ thể vẫn ở vị trí thẳng đứng ($\theta < 40^\circ$), hệ thống tự động hủy cờ nghi vấn và xác định đây là cử động sinh hoạt bình thường.
-     - Chỉ khi người bệnh duy trì **tư thế nằm song song với mặt sàn ($\theta \ge 40^\circ$) ĐỒNG THỜI rơi vào trạng thái bất động ($\omega < 45^\circ/\text{s}$)**, hệ thống mới chính thức xác nhận tai nạn té ngã thật (`fallDetected = 1`) và lập tức kích hoạt còi hú liên tục cùng chuỗi cảnh báo khẩn.
+### 8.2. Two-Stage Fall Verification Algorithm
+- **The False Alarm Problem:** Normal daily activities (vigorous arm swings, sitting down heavily on a bed, bending to pick up objects) can generate transient acceleration spikes $\ge 2.5g$, causing frequent false alarms if judged by a single acceleration threshold.
+- **Two-Stage Kinematic Analysis:**
+  1. **Stage 1 (Mechanical Impact Phase):**
+     When total acceleration $\text{SMV} \ge 2.8g$, the system latches an impact-suspicion flag **without immediately triggering the alarm**.
+  2. **Stage 2 (Post-Fall Inactivity & Posture Phase):**
+     The system opens a **$2.5\text{-second}$** observation window:
+     - If the patient continues moving (gyroscope angular velocity $\omega \ge 45^\circ/\text{s}$) or returns to an upright posture ($\theta < 40^\circ$), the suspicion flag is cleared as a normal daily activity.
+     - Only when the patient remains **horizontal to the floor ($\theta \ge 40^\circ$) AND motionless ($\omega < 45^\circ/\text{s}$)** does the system confirm a true fall (`fallDetected = 1`), immediately latching the buzzer and dispatching emergency alerts.
 
-### 8.3. Cơ chế Chuyển vùng Wi-Fi Thông minh & Dự phòng Mất liên kết (Multi-WiFi Roaming & Failover)
-- Node cảm biến C3 được nạp cơ chế máy trạng thái quét và quản lý đa mạng (Network State Machine):
-  1. **Ưu tiên 1:** Duy trì kết nối trực tiếp vào mạng SoftAP `BIOMED_GW` do Gateway phát ra để đạt độ trễ truyền gói nhỏ nhất ($< 3\text{ ms}$).
-  2. **Ưu tiên 2:** Khi người bệnh di chuyển ra xa khu vực phòng ngủ khiến cường độ tín hiệu SoftAP suy giảm mạnh ($\text{RSSI} < -85\text{ dBm}$) hoặc mất gói tin liên tiếp, Node C3 tự động chuyển vùng dự phòng sang kết nối **Router Wi-Fi gia đình**.
-  3. Khi hoạt động trên Router gia đình, Node C3 truyền phát gói UDP theo địa chỉ Broadcast toàn mạng (`255.255.255.255`), Gateway (đang kết nối cùng Router) tiếp nhận gói tin thông suốt mà không làm gián đoạn chu trình giám sát sinh hiệu.
+### 8.3. Smart Multi-WiFi Roaming & Link Failover
+- Node C3 runs a multi-network scanning and management state machine:
+  1. **Priority 1:** Maintain a direct connection to the Gateway's `BIOMED_GW` SoftAP for minimum packet latency ($< 3\text{ ms}$).
+  2. **Priority 2:** If the patient moves away from the bedroom and SoftAP signal strength drops severely ($\text{RSSI} < -85\text{ dBm}$) or consecutive packets are lost, Node C3 automatically roams to the **Home Wi-Fi Router**.
+  3. While operating on the Home Router, Node C3 broadcasts UDP packets to the subnet broadcast address (`255.255.255.255`); the Gateway (connected to the same router) receives the stream seamlessly without interrupting vital-sign monitoring.
 
-### 8.4. Đa nhiệm Đa luồng Phần cứng (Dual-Core Asymmetric Multiprocessing)
-- Tận dụng triệt để kiến trúc 2 nhân độc lập của chip ESP32 Xtensa LX6:
-  - Phân tách hoàn toàn tác vụ nặng về mạng (Network I/O, mbedTLS, SNTP, MQTT) chạy trên **Core 0**.
-  - Tác vụ xử lý tín hiệu y sinh thời gian thực (Pan-Tompkins DSP, IIR Filtering, OLED Drawing) chạy trên **Core 1**.
-  - Loại bỏ hoàn toàn hiện tượng sụt khung hình hiển thị (Display stuttering) hoặc trễ nhịp lấy mẫu khi ngăn xếp mạng thực hiện các thủ tục tái kết nối phức tạp.
+### 8.4. Hardware Dual-Core Asymmetric Multiprocessing
+- Fully exploits the independent dual-core architecture of the ESP32 Xtensa LX6:
+  - Isolates heavy networking tasks (Network I/O, mbedTLS, SNTP, MQTT) onto **Core 0**.
+  - Runs real-time biomedical DSP tasks (Pan-Tompkins DSP, IIR Filtering, OLED Drawing) on **Core 1**.
+  - Completely eliminates display stuttering or sampling jitter when the network stack performs complex TLS reconnection handshakes.
 
-### 8.5. Cơ chế Toàn vẹn Dữ liệu Tầng Ứng dụng (End-to-End Application Integrity CRC-16)
-- **Bản chất các tầng giao thức mạng:** Tầng liên kết dữ liệu IEEE 802.11 MAC đã tích hợp phần cứng FCS CRC-32 và tầng giao vận LwIP IPv4 đã có trường UDP Checksum 16-bit để loại bỏ các frame nhiễu sóng vô tuyến.
-- **Chuẩn hóa Y tế IEC 62304 / ISO 13485:** Bổ sung mã kiểm tra **CRC-16-CCITT** (Đa thức `0x1021`, giá trị khởi tạo `0xFFFF`) ở tầng ứng dụng (Application Layer):
-  - Phát hiện triệt để các lỗi suy đồi dữ liệu trong bộ nhớ RAM (RAM bit-flip, con trỏ trượt, phân mảnh bộ đệm DMA).
-  - Ngăn ngừa tình trạng xử lý các gói tin nhị phân bị cắt xén (Socket Truncation) do đệm LwIP quá tải.
-  - Chi phí xử lý tối ưu: Thuật toán dịch bit tính toán trên 60 bytes chỉ tiêu tốn $\approx 1.8\text{ }\mu\text{s}$ trên CPU ESP32-C3 ($< 0.05\%$ tải xử lý).
+### 8.5. End-to-End Application-Layer Integrity (CRC-16)
+- **Lower-Layer Checksums:** IEEE 802.11 MAC provides a hardware 32-bit FCS CRC, and LwIP IPv4 provides a 16-bit UDP Checksum to drop RF-corrupted frames.
+- **IEC 62304 / ISO 13485 Medical Compliance:** Adds a **CRC-16-CCITT** checksum (Polynomial `0x1021`, initial value `0xFFFF`) at the Application Layer:
+  - Reliably detects in-memory corruption (RAM bit-flips, pointer drift, DMA buffer fragmentation).
+  - Prevents processing truncated binary packets (Socket Truncation) caused by LwIP buffer exhaustion.
+  - Minimal compute cost: Bitwise CRC calculation over 60 bytes takes only $\approx 1.8\text{ }\mu\text{s}$ on the ESP32-C3 CPU ($< 0.05\%$ CPU load).
 
-### 8.6. Kiến trúc Phân tầng Lưu trữ & Khắc phục Bùng nổ Dữ liệu (TSDB Tiered Storage & Pre/Post-Event Snapshot)
-- **Bài toán Bùng nổ Dữ liệu (Storage Explosion):** Với tần số lấy mẫu y sinh $250\text{ Hz}$, mỗi bệnh nhân tạo ra $21,600,000\text{ mẫu ECG/ngày}$. Việc lưu trữ liên tục toàn bộ mẫu thô lên Đám mây sẽ làm quá tải băng thông và cạn kiệt dung lượng ổ đĩa máy chủ sau vài tuần.
-- **Giải pháp Phân tầng Lưu trữ Chuỗi Thời gian (Tiered Storage):**
-  1. **Tầng 1 - Chỉ số Tóm tắt Định kỳ (Downsampled Metrics Stream):**
-     - Nhịp tim trung bình (BPM), thân nhiệt bề mặt da ($^\circ\text{C}$), vector gia tốc tổng hợp (SMV) và cờ trạng thái điện cực được đẩy lên Cơ sở dữ liệu Chuỗi thời gian **InfluxDB v2** với chu kỳ **$5\text{ giây}$/lần**.
-     - Dung lượng lưu trữ cực kỳ nhẹ: $\approx 17,280\text{ điểm dữ liệu/ngày}$ ($\approx 1.5\text{ MB}$/ngày/bệnh nhân), cho phép người thân truy vấn lịch sử nhiều tháng hoặc nhiều năm trên Grafana Dashboard.
-  2. **Tầng 2 - Bộ đệm Tròn Lưu vết Biến cố (Event-Triggered Ring Buffer Snapshot):**
-     - Gateway ESP32 duy trì một bộ đệm tròn (**Circular Ring Buffer**) dung lượng $\mathbf{15\text{ KB SRAM}}$ trong bộ nhớ nội, liên tục ghi đè $7,500\text{ mẫu ECG}$ gần nhất ($30\text{ giây}$ trước sự kiện).
-     - Khi phát hiện biến cố lâm sàng:
-       - Cảnh báo té ngã được xác thực (`fallDetected == 1`).
-       - Cơn loạn nhịp tim nguy hiểm: Nhịp chậm kịch phát ($\text{BPM} < 50$) hoặc Nhịp nhanh khi nghỉ ($\text{BPM} > 105$).
-     - Gateway lập tức kích hoạt:
-       1. Khóa và đóng băng $7,500\text{ mẫu}$ trong quá khứ ($30\text{s}$ trước biến cố).
-       2. Tiếp tục thu thập $7,500\text{ mẫu}$ kế tiếp ($30\text{s}$ sau biến cố).
-       3. Đóng gói dải sóng $60\text{ giây}$ hoàn chỉnh ($15,000\text{ mẫu} \approx 300\text{ KB}$ nén) đẩy lên InfluxDB hoặc lưu file `.mat`, cung cấp chứng cứ điện tâm đồ trực quan cho người thân và chuyên gia y tế đánh giá nguyên nhân té ngã (do ngất tim hay trượt ngã cơ học). Dữ liệu này được kết nối trực tiếp với **Chế độ InfluxDB Replay trên Web Dashboard** ([https://iomt.tsbyin.dev](https://iomt.tsbyin.dev)), cho phép xem lại dạng sóng 60 giây ở tần số thực $250\text{ Hz}$ kèm thanh trượt tua nhanh/chậm.
+### 8.6. Tiered TSDB Storage & Pre/Post-Event Ring Buffer Snapshot
+- **The Storage Explosion Problem:** At $250\text{ Hz}$, a single patient generates $21,600,000\text{ ECG samples/day}$. Continuously storing all raw samples in the Cloud would saturate bandwidth and exhaust server disk capacity within weeks.
+- **Tiered Time-Series Storage Solution:**
+  1. **Tier 1 - Periodic Downsampled Metrics Stream:**
+     - Average heart rate (BPM), skin surface temperature ($^\circ\text{C}$), resultant acceleration (SMV), and leads-off flags are pushed to **InfluxDB v2** every **$5\text{ seconds}$**.
+     - Extremely compact footprint: $\approx 17,280\text{ data points/day}$ ($\approx 1.5\text{ MB}$/day/patient), enabling multi-month or multi-year historical queries on Grafana Dashboards.
+  2. **Tier 2 - Event-Triggered Circular Ring Buffer Snapshot:**
+     - The ESP32 Gateway maintains an internal **Circular Ring Buffer** of $\mathbf{15\text{ KB SRAM}}$, continuously overwriting the most recent $7,500\text{ ECG samples}$ ($30\text{ seconds}$ pre-event).
+     - When a clinical event is triggered:
+       - Confirmed fall alert (`fallDetected == 1`).
+       - Critical arrhythmia: Paroxysmal bradycardia ($\text{BPM} < 50$) or resting tachycardia ($\text{BPM} > 105$).
+     - The Gateway immediately:
+       1. Freezes the past $7,500\text{ samples}$ ($30\text{s}$ pre-event).
+       2. Continues capturing the next $7,500\text{ samples}$ ($30\text{s}$ post-event).
+       3. Packages the complete $60\text{-second}$ waveform ($15,000\text{ samples} \approx 300\text{ KB}$ compressed) and pushes it to InfluxDB or exports a `.mat` file, giving clinicians visual ECG evidence to distinguish cardiac syncope from mechanical slips. This data feeds directly into the **InfluxDB Replay Mode on the Web Dashboard** ([https://iomt.tsbyin.dev](https://iomt.tsbyin.dev)), allowing 60-second waveform playback at native $250\text{ Hz}$ with speed/scrub controls.
 
-### 8.7. Chiến lược Quản lý Năng lượng Node Đeo (Dynamic Frequency Scaling & Packet Batching)
-- **Đặc thù Y sinh:** Không thể đưa vi điều khiển vào chế độ Deep-sleep rồi đánh thức bằng chuyển động MPU-6050, bởi các biến cố tim mạch nguy hiểm thường xảy ra khi người già đang ngủ hoặc nghỉ ngơi.
-- **Chiến lược Tối ưu Hóa Phần cứng & Firmware:**
-  1. **Hạ xung nhịp động (Dynamic Frequency Scaling):** Giảm xung nhịp ESP32-C3 từ $160\text{ MHz}$ xuống **$80\text{ MHz}$** qua hàm `setCpuFrequencyMhz(80)` (vẫn dư thừa năng lực đáp ứng vòng lặp $4.0\text{ ms}$ nhưng cắt giảm $35\%$ dòng tĩnh CPU).
-  2. **Tắt các khối vô tuyến không dùng:** Vô hiệu hóa hoàn toàn bộ điều khiển Bluetooth nội vi (`btStop()`, `esp_bt_controller_disable()`).
-  3. **Kích hoạt Wi-Fi Modem-sleep:** Cho phép mạch RF nghỉ giữa các khoảng truyền dữ liệu.
-  4. **Gom cụm gói tin (Packet Batching):** Gom $200\text{ ms}$ (50 mẫu ECG) trên 1 gói UDP để giảm 50% số lần kích hoạt bộ khuếch đại công suất PA.
-  - **Kết quả Thực nghiệm & Dự toán Nguồn:** Trên nguyên mẫu thực nghiệm Breadboard cấp nguồn 5V USB (dùng sạc dự phòng mini), dòng tiêu thụ trung bình đo đạc thực tế chỉ khoảng **$34.2\text{ mA}$**. Khi áp dụng các kỹ thuật hạ xung và tối ưu hóa firmware, tính toán dự toán cho phiên bản mạch in PCB tích hợp pin Li-Po $500 - 1000\text{ mAh}$ cho phép hệ thống duy trì thời gian vận hành liên tục từ **$13.0 - 14.5\text{ giờ}$** (đáp ứng trọn vẹn 1 ngày sinh hoạt ban ngày, sạc đêm).
-  - **Lộ trình Thế hệ Mới:** Chuyển đổi tầng vật lý sang **Bluetooth Low Energy (BLE 5.0 Coded PHY)** với dòng tiêu thụ $< 8\text{ mA}$ để đạt tuổi thọ pin $> 3 - 5\text{ ngày}$.
+### 8.7. Wearable Node Power Management Strategy (Dynamic Frequency Scaling & Packet Batching)
+- **Biomedical Constraint:** The MCU cannot enter Deep-sleep and wake on MPU-6050 motion interrupts, because life-threatening cardiac events frequently occur while elderly patients are asleep or resting.
+- **Hardware & Firmware Optimization Strategy:**
+  1. **Dynamic Frequency Scaling:** Reduces the ESP32-C3 CPU clock from $160\text{ MHz}$ down to **$80\text{ MHz}$** via `setCpuFrequencyMhz(80)` (still providing ample headroom for the $4.0\text{ ms}$ loop while cutting static CPU current by $35\%$).
+  2. **Disable Unused Radios:** Completely disables the internal Bluetooth controller (`btStop()`, `esp_bt_controller_disable()`).
+  3. **Wi-Fi Modem-sleep:** Allows the RF frontend to sleep between transmission intervals.
+  4. **Packet Batching:** Batches $200\text{ ms}$ (50 ECG samples) per UDP packet to halve the Power Amplifier (PA) duty cycle.
+  - **Empirical Results & Battery Projection:** On a 5V USB breadboard prototype (powered by a mini power bank), measured average current draw is only **$34.2\text{ mA}$**. With clock scaling and firmware optimizations applied, a custom PCB with a $500\text{--}1000\text{ mAh}$ Li-Po battery is projected to run continuously for **$13.0\text{--}14.5\text{ hours}$** (covering a full daytime cycle with overnight charging).
+  - **Next-Generation Roadmap:** Transition the physical layer to **Bluetooth Low Energy (BLE 5.0 Coded PHY)** at $< 8\text{ mA}$ average draw to achieve $> 3\text{--}5\text{ days}$ of battery life.
 
 ---
 
-## 9. PHỤ LỤC DANH MỤC MÃ NGUỒN & TÀI LIỆU THAM CHIẾU
+## 9. APPENDIX: SOURCE CODE & REFERENCE DOCUMENTATION
 
-Toàn bộ các thành phần mã nguồn và tài liệu kỹ thuật liên quan trong kho lưu trữ:
+All source code components and related technical documentation in the repository:
 
-| Danh mục Tài nguyên | Đường dẫn Tệp tin Tham chiếu | Mô tả Nội dung Kỹ thuật |
+| Resource Category | Reference File Path | Technical Description |
 | :--- | :--- | :--- |
-| **Mã nguồn Node Cảm biến** | [ESP32C3 Example.ino](ESP32C3%20Example/ESP32C3%20Example.ino) | Firmware thu thập ECG, MPU-6050, DS18B20 và truyền UDP trên ESP32-C3 SuperMini. |
-| **Mã nguồn Trạm Gateway** | [ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino) | Firmware Gateway lọc số Pan-Tompkins, hiển thị OLED, còi Buzzer và MQTT WSS TLS 1.3. |
-| **Cấu hình Bí mật Mẫu** | [secrets_example.h](ESP32%20Example/secrets_example.h) | File mẫu khai báo cấu hình Wi-Fi Router, MQTT credentials và API Token Telegram / Zalo. |
-| **Giao diện Web Giám sát** | [index.html](web/index.html) & [app.js](web/app.js) | Ứng dụng Web PWA hiển thị ECG Canvas 60 FPS, chỉ số sinh hiệu và điều khiển còi từ xa. |
-| **Kịch bản Xử lý MATLAB** | [matlab_serial_ecg_processor.m](MATLAB/matlab_serial_ecg_processor.m) | Công cụ phân tích tín hiệu điện tim và kiểm nghiệm thuật toán qua cổng Serial USB. |
-| **Hướng dẫn Kiểm thử Hệ thống** | [REPORT_GUIDE.md](REPORT_GUIDE.md) | Tài liệu hướng dẫn thiết lập môi trường, kiểm thử thực nghiệm và báo cáo chuyên sâu. |
-| **Đặc tả Kiểm tra Bảo mật** | [SECURITY.md](SECURITY.md) | Chính sách an toàn thông tin, quản lý thông tin xác thực và bảo mật mã nguồn. |
-| **Tài liệu Tổng quan Dự án** | [README.md](README.md) | Trang tổng quan giới thiệu dự án, sơ đồ nối dây chi tiết và hướng dẫn triển khai nhanh. |
+| **Sensor Node Firmware** | [ESP32C3 Example.ino](ESP32C3%20Example/ESP32C3%20Example.ino) | Firmware for ECG, MPU-6050, DS18B20 acquisition and UDP transmission on ESP32-C3 SuperMini. |
+| **Gateway Firmware** | [ESP32 Example.ino](ESP32%20Example/ESP32%20Example.ino) | Gateway firmware for Pan-Tompkins DSP, OLED display, Buzzer alarm, and MQTT WSS TLS 1.3. |
+| **Sample Secrets Config** | [secrets_example.h](ESP32%20Example/secrets_example.h) | Template header for Wi-Fi Router credentials, MQTT credentials, and Telegram / Zalo API tokens. |
+| **Web Monitoring UI** | [index.html](web/index.html) & [app.js](web/app.js) | Web PWA displaying 60 FPS ECG Canvas, vital signs, and remote buzzer mute controls. |
+| **MATLAB Processing Script** | [matlab_serial_ecg_processor.m](MATLAB/matlab_serial_ecg_processor.m) | ECG signal analysis and algorithm verification tool over USB Serial. |
+| **System Testing Guide** | [REPORT_GUIDE.md](REPORT_GUIDE.md) | Environment setup, empirical testing procedures, and detailed reporting guide. |
+| **Security Specification** | [SECURITY.md](SECURITY.md) | Information security policy, credential management, and source code hardening. |
+| **Project Overview** | [README.md](README.md) | Project introduction, detailed wiring diagrams, and quick-start deployment guide. |
